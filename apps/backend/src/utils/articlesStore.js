@@ -54,12 +54,13 @@ const normalizeArticle = (art, isFeatured = false) => {
   const readTimeCalc = `${Math.max(2, Math.ceil(wordCount / 150))} min read`;
 
   const FALLBACK_IMAGES = [
-    '/images/about-philosophy.jpg',
-    '/images/about-hero.jpg',
-    '/images/gallery/operation-floor.jpg',
-    '/images/gallery/training-batch.jpg',
-    '/images/gallery/operation-hub.jpg',
-    '/images/gallery/training-session.jpg',
+    'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80',
   ];
 
   const rawCover = art.featuredImageUrl || art.imageUrl || art.image || '';

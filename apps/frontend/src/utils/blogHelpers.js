@@ -1,16 +1,34 @@
+export const LOCAL_BLOG_FALLBACK = '/images/about-philosophy.jpg';
+
+export const CARD_BLOG_IMAGES = {
+  'card-1':
+    'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+  'card-2':
+    'https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=800&q=80',
+  'card-3':
+    'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=800&q=80',
+  'card-4':
+    'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
+  'card-5':
+    'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=800&q=80',
+  'card-6':
+    'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80',
+};
+
 export const FALLBACK_BLOG_IMAGES = [
-  '/images/about-philosophy.jpg',
-  '/images/about-hero.jpg',
-  '/images/gallery/operation-floor.jpg',
-  '/images/gallery/training-batch.jpg',
-  '/images/gallery/operation-hub.jpg',
-  '/images/gallery/training-session.jpg',
+  CARD_BLOG_IMAGES['card-1'],
+  CARD_BLOG_IMAGES['card-2'],
+  CARD_BLOG_IMAGES['card-3'],
+  CARD_BLOG_IMAGES['card-4'],
+  CARD_BLOG_IMAGES['card-5'],
+  CARD_BLOG_IMAGES['card-6'],
+  'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80',
 ];
 
 /**
- * Resolve a valid featured image URL for a blog article.
+ * Resolve a valid topic-related featured image URL for a blog article.
  * Replaces missing, legacy `/storage/blogs/...`, or local `file:///` paths
- * with deterministic local images that are guaranteed to load.
+ * with deterministic tech/market report images (never gallery photos).
  */
 export const resolveArticleImage = (article, fallbackIndex = 0) => {
   const raw =
@@ -25,6 +43,10 @@ export const resolveArticleImage = (article, fallbackIndex = 0) => {
 
   if (!isInvalidOrMissing) {
     return trimmed;
+  }
+
+  if (article?.id && CARD_BLOG_IMAGES[article.id]) {
+    return CARD_BLOG_IMAGES[article.id];
   }
 
   const seedStr = String(

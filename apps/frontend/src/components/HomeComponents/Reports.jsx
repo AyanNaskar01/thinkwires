@@ -6,29 +6,9 @@ import {
   fetchFeaturedArticle,
 } from '../../store/slices/blogSlice';
 import { BlogCardSkeleton } from '../common/Skeleton';
+import { resolveArticleImage } from '../../utils/blogHelpers';
 
-const FALLBACK_IMAGES = {
-  'card-1':
-    'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
-  'card-2':
-    'https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=800&q=80',
-  'card-3':
-    'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=800&q=80',
-  'card-4':
-    'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
-  'card-5':
-    'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=800&q=80',
-  'card-6':
-    'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80',
-};
-
-const getArticleImage = (art) => {
-  if (art.imageUrl) return art.imageUrl;
-  if (art.featuredImageUrl) return art.featuredImageUrl;
-  if (art.image) return art.image;
-  if (FALLBACK_IMAGES[art.id]) return FALLBACK_IMAGES[art.id];
-  return 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80';
-};
+const getArticleImage = (art) => resolveArticleImage(art);
 
 const getAuthorInitials = (author) => {
   if (!author) return 'TW';

@@ -90,17 +90,20 @@ describe('Blog Pipeline - Frontend Components & Display', () => {
     expect(emojiRegex.test(container.textContent)).toBe(false);
   });
 
-  it('resolves broken /storage/blogs/ and missing featured images to valid local fallbacks', () => {
+  it('resolves broken /storage/blogs/ and missing featured images to valid topic-related blog images', () => {
     const legacyArticle = {
       id: 'art_leg_1_blog',
       featuredImageUrl: '/storage/blogs/missing-file.jpg',
     };
     const resolved = resolveArticleImage(legacyArticle);
-    expect(resolved).toMatch(/^\/images\//);
+    expect(resolved).toMatch(/^https:\/\/images\.unsplash\.com\//);
     expect(resolved).not.toContain('/storage/blogs/');
+    expect(resolved).not.toContain('/images/gallery/');
 
     const missingArticle = { id: 'card-1' };
-    expect(resolveArticleImage(missingArticle)).toMatch(/^\/images\//);
+    expect(resolveArticleImage(missingArticle)).toBe(
+      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80'
+    );
   });
 
   it('sanitizes HTML article bodies by removing broken file:/// images and empty spacers while preserving valid images', () => {
