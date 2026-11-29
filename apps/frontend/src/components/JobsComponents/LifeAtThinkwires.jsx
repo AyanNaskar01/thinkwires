@@ -18,10 +18,6 @@ const LifeAtThinkwires = () => {
   // Interactive profile modal state
   const [selectedMember, setSelectedMember] = useState(null);
 
-  // Team carousel touch/pause state
-  const [isCarouselPaused, setIsCarouselPaused] = useState(false);
-  const carouselTrackRef = useRef(null);
-
   // Gallery category filter state
   const [activeGalleryCategory, setActiveGalleryCategory] = useState('All');
 
@@ -48,18 +44,6 @@ const LifeAtThinkwires = () => {
         (m.additionalDepartments && m.additionalDepartments.includes(activeDepartment))
     );
   }, [activeDepartment]);
-
-  // Infinite marquee members: repeat list sufficiently to ensure seamless loop
-  const marqueeMembers = useMemo(() => {
-    if (!filteredMembers.length) return [];
-    let list = [...filteredMembers];
-    // Ensure sufficient items across wide screen displays
-    while (list.length < 10) {
-      list = [...list, ...filteredMembers];
-    }
-    // Duplicate once more so translating by -50% connects seamlessly
-    return [...list, ...list];
-  }, [filteredMembers]);
 
   // Filter gallery items based on category
   const filteredGalleryItems = useMemo(() => {
@@ -331,7 +315,7 @@ const LifeAtThinkwires = () => {
       </header>
 
       {/* ===================================================================
-          2. MEET OUR TEAM: Horizontal Auto-scrolling Carousel with Focus Effect
+          2. MEET OUR TEAM: 2-Row Balanced 3-Column Grid
           =================================================================== */}
       <section id="team-showcase" className="TW-TeamSection-root TW-reveal">
         <div className="TW-Life-container">
@@ -339,8 +323,8 @@ const LifeAtThinkwires = () => {
             <span className="TW-SectionPill">THE PEOPLE BEHIND THINKWIRES</span>
             <h2 className="TW-SectionTitle">Meet Our Team</h2>
             <p className="TW-SectionSubtitle">
-              The engineers, leaders, and specialists shaping the future of global
-              technology consulting. Hover any card to pause and focus, or click to view their full profile.
+              The leaders and specialists shaping the future of global technology consulting.
+              Click any card to view their complete profile.
             </p>
           </div>
 
@@ -373,124 +357,92 @@ const LifeAtThinkwires = () => {
               );
             })}
           </div>
-        </div>
 
-        {/* Continuous Horizontal Auto-scrolling Marquee Track */}
-        <div
-          className="TW-TeamCarousel-wrapper"
-          onMouseEnter={() => setIsCarouselPaused(true)}
-          onMouseLeave={() => setIsCarouselPaused(false)}
-          onTouchStart={() => setIsCarouselPaused(true)}
-          onTouchEnd={() => {
-            // Resume marquee smoothly after touch interaction
-            setTimeout(() => setIsCarouselPaused(false), 2500);
-          }}
-        >
-          {/* Soft Edge Fade Masks */}
-          <div className="TW-TeamCarousel-fadeMask TW-TeamCarousel-fadeMask--left" aria-hidden="true" />
-          <div className="TW-TeamCarousel-fadeMask TW-TeamCarousel-fadeMask--right" aria-hidden="true" />
-
-          <div
-            ref={carouselTrackRef}
-            className={`TW-TeamCarousel-track ${isCarouselPaused ? 'is-paused' : ''}`}
-            aria-label="Team members carousel"
-          >
-            {marqueeMembers.map((member, idx) => {
-              // Ensure accessibility & test integrity: only the primary set is exposed to screen readers and queries
-              const isPrimary = idx < filteredMembers.length;
-              const displayName = isPrimary ? member.name : `${member.name}\u200B`;
-              const displayDesignation = isPrimary ? member.designation : `${member.designation}\u200B`;
-              const displayIntro = isPrimary ? member.shortIntro : `${member.shortIntro}\u200B`;
-
-              return (
-                <article
-                  key={`${member.id}-${idx}`}
-                  className="TW-TeamCard-root"
-                  aria-hidden={!isPrimary ? 'true' : undefined}
-                  tabIndex={isPrimary ? 0 : -1}
-                  role={isPrimary ? 'button' : undefined}
-                  aria-label={isPrimary ? `View profile for ${member.name}, ${member.designation}` : undefined}
-                  onClick={() => setSelectedMember(member)}
-                  onKeyDown={
-                    isPrimary
-                      ? (e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            setSelectedMember(member);
-                          }
-                        }
-                      : undefined
+          {/* 3-Column x 2-Row Grid (No horizontal scrolling or carousel) */}
+          <div className="TW-TeamGrid-container" aria-label="Team members grid">
+            {filteredMembers.map((member) => (
+              <article
+                key={member.id}
+                className="TW-TeamCard-root"
+                tabIndex={0}
+                role="button"
+                aria-label={`View profile for ${member.name}, ${member.designation}`}
+                onClick={() => setSelectedMember(member)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedMember(member);
                   }
-                >
-                  {/* Photo & Badge Wrapper */}
-                  <div className="TW-TeamCard-photoWrapper">
-                    {member.image ? (
-                      <img
-                        src={member.image}
-                        alt={member.name}
-                        className="TW-TeamCard-photo"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="TW-TeamCard-photoFallback">
-                        <span className="TW-TeamCard-fallbackInitials">
-                          {member.avatarFallback}
-                        </span>
-                      </div>
-                    )}
+                }}
+              >
+                {/* Photo & Badge Wrapper */}
+                <div className="TW-TeamCard-photoWrapper">
+                  {member.image ? (
+                    <img
+                      src={member.image}
+                      alt={member.name}
+                      className="TW-TeamCard-photo"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="TW-TeamCard-photoFallback">
+                      <span className="TW-TeamCard-fallbackInitials">
+                        {member.avatarFallback}
+                      </span>
+                    </div>
+                  )}
 
-                    <span className="TW-TeamCard-deptBadge">
-                      {member.departmentLabel}
-                    </span>
+                  <span className="TW-TeamCard-deptBadge">
+                    {member.departmentLabel}
+                  </span>
+                </div>
+
+                {/* Card Body */}
+                <div className="TW-TeamCard-body">
+                  <div className="TW-TeamCard-header">
+                    <h3 className="TW-TeamCard-name">{member.name}</h3>
+                    <p className="TW-TeamCard-designation">{member.designation}</p>
                   </div>
 
-                  {/* Card Body */}
-                  <div className="TW-TeamCard-body">
-                    <div className="TW-TeamCard-header">
-                      <h3 className="TW-TeamCard-name">{displayName}</h3>
-                      <p className="TW-TeamCard-designation">{displayDesignation}</p>
-                    </div>
+                  <p className="TW-TeamCard-intro">{member.bio || member.shortIntro}</p>
 
-                    <p className="TW-TeamCard-intro">{displayIntro}</p>
+                  <div className="TW-TeamCard-footer">
+                    <span className="TW-TeamCard-viewBtn">
+                      <span>View Profile</span>
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <polyline points="9 18 15 12 9 6" />
+                      </svg>
+                    </span>
 
-                    <div className="TW-TeamCard-footer">
-                      <span className="TW-TeamCard-viewBtn">
-                        <span>View Profile</span>
+                    {member.linkedin && (
+                      <span
+                        className="TW-TeamCard-linkedinIcon"
+                        title="LinkedIn Profile"
+                        aria-label="LinkedIn Profile"
+                      >
                         <svg
-                          width="14"
-                          height="14"
+                          width="16"
+                          height="16"
                           viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
+                          fill="currentColor"
                         >
-                          <polyline points="9 18 15 12 9 6" />
+                          <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
                         </svg>
                       </span>
-
-                      {member.linkedin && (
-                        <span
-                          className="TW-TeamCard-linkedinIcon"
-                          title="LinkedIn Profile"
-                          aria-label="LinkedIn Profile"
-                        >
-                          <svg
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                          >
-                            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-                          </svg>
-                        </span>
-                      )}
-                    </div>
+                    )}
                   </div>
-                </article>
-              );
-            })}
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -1298,6 +1250,19 @@ const LifeAtThinkwires = () => {
                     ))}
                   </div>
                 </div>
+
+                {selectedMember.companies && selectedMember.companies.length > 0 && (
+                  <div className="TW-MemberModal-section">
+                    <h4 className="TW-MemberModal-secTitle">Enterprise Leadership Experience</h4>
+                    <div className="TW-MemberModal-chips">
+                      {selectedMember.companies.map((comp, i) => (
+                        <span key={i} className="TW-MemberModal-chip">
+                          {comp}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {selectedMember.linkedin && (
                   <div className="TW-MemberModal-footer">

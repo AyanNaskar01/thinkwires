@@ -9690,12 +9690,12 @@ textarea {
 .ResearchCollective-figmaSection {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 3rem 0;
+  padding: 2.25rem 0;
 }
 
 @media (max-width: 768px) {
   .ResearchCollective-figmaSection {
-    padding: 2rem 0;
+    padding: 1.75rem 0;
   }
 }
 
@@ -9805,12 +9805,12 @@ textarea {
 .NewsletterCTA-figmaSection {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 1.5rem 0 2.5rem 0;
+  padding: 1rem 0 1.75rem 0;
 }
 
 @media (max-width: 768px) {
   .NewsletterCTA-figmaSection {
-    padding: 1.25rem 0 2rem 0;
+    padding: 0.75rem 0 1.5rem 0;
   }
 }
 
@@ -10129,13 +10129,13 @@ textarea {
 /* --- Figma Contact Industry Trend CTA Banner --- */
 .ContactCTA-figmaSection {
   max-width: 1280px;
-  margin: 0 auto 2.5rem auto;
+  margin: 0 auto 1.5rem auto;
   padding: 0;
 }
 
 @media (max-width: 768px) {
   .ContactCTA-figmaSection {
-    margin: 0 auto 2rem auto;
+    margin: 0 auto 1.25rem auto;
   }
 }
 
@@ -36538,91 +36538,50 @@ body {
   opacity: 0.85;
 }
 
-/* Continuous Horizontal Auto-scrolling Marquee Track */
-.TW-TeamCarousel-wrapper {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  padding: 2.25rem 0;
+/* 2-Row x 3-Column Team Grid (No horizontal scrolling) */
+.TW-TeamGrid-container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem;
+  align-items: stretch;
+  margin-top: 1.5rem;
 }
 
-.TW-TeamCarousel-fadeMask {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 120px;
-  z-index: 5;
-  pointer-events: none;
-}
-
-.TW-TeamCarousel-fadeMask--left {
-  left: 0;
-  background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
-}
-
-.TW-TeamCarousel-fadeMask--right {
-  right: 0;
-  background: linear-gradient(270deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
-}
-
-.TW-TeamCarousel-track {
-  display: flex;
-  gap: 1.5rem;
-  width: max-content;
-  will-change: transform;
-  animation: twTeamMarquee 38s linear infinite;
-  padding: 0 1rem;
-}
-
-.TW-TeamCarousel-track.is-paused,
-.TW-TeamCarousel-track:hover {
-  animation-play-state: paused !important;
-}
-
-@keyframes twTeamMarquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
+@media (max-width: 1024px) {
+  .TW-TeamGrid-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Team Member Card in Marquee Track */
+@media (max-width: 640px) {
+  .TW-TeamGrid-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Team Member Card in 2-Row Grid */
 .TW-TeamCard-root {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.35s ease,
-              opacity 0.35s ease,
-              filter 0.35s ease,
-              border-color 0.35s ease;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.3s ease,
+              border-color 0.3s ease;
   display: flex;
   flex-direction: column;
   cursor: pointer;
   outline: none;
-  flex: 0 0 260px;
-  width: 260px;
+  width: 100%;
+  height: 100%;
 }
 
-/* Dim Siblings on Hover (Step 3 Requirement) */
-.TW-TeamCarousel-track:hover .TW-TeamCard-root:not(:hover) {
-  transform: scale(0.93);
-  opacity: 0.6;
-  filter: blur(0.5px) grayscale(20%);
-}
-
-.TW-TeamCarousel-track .TW-TeamCard-root:hover,
-.TW-TeamCarousel-track .TW-TeamCard-root:focus-visible {
-  transform: scale(1.08) translateY(-6px);
-  z-index: 10;
-  opacity: 1 !important;
-  filter: none !important;
+.TW-TeamCard-root:hover,
+.TW-TeamCard-root:focus-visible {
+  transform: translateY(-4px);
   border-color: #1551d1;
-  box-shadow: 0 25px 50px -10px rgba(21, 81, 209, 0.28), 0 0 0 2px rgba(21, 81, 209, 0.2);
+  box-shadow: 0 18px 36px -10px rgba(21, 81, 209, 0.18), 0 0 0 1px rgba(21, 81, 209, 0.15);
 }
 
 .TW-TeamCard-photoWrapper {
