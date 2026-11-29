@@ -53,11 +53,29 @@ const normalizeArticle = (art, isFeatured = false) => {
   const wordCount = bodyText.split(/\s+/).filter(Boolean).length;
   const readTimeCalc = `${Math.max(2, Math.ceil(wordCount / 150))} min read`;
 
-  const coverImage =
-    art.featuredImageUrl ||
-    art.imageUrl ||
-    art.image ||
-    '/images/about-philosophy.jpg';
+  const FALLBACK_IMAGES = [
+    '/images/about-philosophy.jpg',
+    '/images/about-hero.jpg',
+    '/images/gallery/operation-floor.jpg',
+    '/images/gallery/training-batch.jpg',
+    '/images/gallery/operation-hub.jpg',
+    '/images/gallery/training-session.jpg',
+  ];
+
+  const rawCover = art.featuredImageUrl || art.imageUrl || art.image || '';
+  const isInvalidCover =
+    !rawCover ||
+    rawCover.startsWith('/storage/blogs/') ||
+    rawCover.startsWith('file:///') ||
+    /^[a-zA-Z]:\\/.test(rawCover);
+
+  let hash = 0;
+  for (let i = 0; i < String(cleanId).length; i += 1) {
+    hash = (hash * 31 + String(cleanId).charCodeAt(i)) >>> 0;
+  }
+  const coverImage = isInvalidCover
+    ? FALLBACK_IMAGES[hash % FALLBACK_IMAGES.length]
+    : rawCover;
 
   return {
     id: cleanId,

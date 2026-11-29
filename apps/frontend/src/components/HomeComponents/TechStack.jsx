@@ -1,48 +1,33 @@
 import React, { useMemo } from 'react';
 
-// Original downloaded brand logo images
-import sapLogo from '../../assets/tech-logos/sap.svg';
+// Relevant technology logos mapped exclusively to our 5 supported categories:
+// AI & ML, Cloud Computing, DevOps & Platform Engineering, Data Engineering & Data Science, Cybersecurity & Digital Transformation
+import nvidiaLogo from '../../assets/tech-logos/nvidia.svg';
+import pythonLogo from '../../assets/tech-logos/python.svg';
 import awsLogo from '../../assets/tech-logos/aws.svg';
 import azureLogo from '../../assets/tech-logos/microsoft-azure.svg';
 import googleCloudLogo from '../../assets/tech-logos/google-cloud.svg';
-import oracleLogo from '../../assets/tech-logos/oracle.svg';
-import salesforceLogo from '../../assets/tech-logos/salesforce.svg';
-import siemensLogo from '../../assets/tech-logos/siemens.svg';
-import adobeLogo from '../../assets/tech-logos/adobe.svg';
-import ibmLogo from '../../assets/tech-logos/ibm.svg';
-import snowflakeLogo from '../../assets/tech-logos/snowflake.svg';
-import ciscoLogo from '../../assets/tech-logos/cisco.svg';
-import servicenowLogo from '../../assets/tech-logos/servicenow.svg';
-import nvidiaLogo from '../../assets/tech-logos/nvidia.svg';
-import intelLogo from '../../assets/tech-logos/intel.svg';
-import redhatLogo from '../../assets/tech-logos/redhat.svg';
 import kubernetesLogo from '../../assets/tech-logos/kubernetes.svg';
 import dockerLogo from '../../assets/tech-logos/docker.svg';
-import reactLogo from '../../assets/tech-logos/react.svg';
-import pythonLogo from '../../assets/tech-logos/python.svg';
+import redhatLogo from '../../assets/tech-logos/redhat.svg';
+import snowflakeLogo from '../../assets/tech-logos/snowflake.svg';
 import mongodbLogo from '../../assets/tech-logos/mongodb.svg';
+import ciscoLogo from '../../assets/tech-logos/cisco.svg';
+import ibmLogo from '../../assets/tech-logos/ibm.svg';
 
 const STATIC_TECH_STACK = [
-  { name: 'SAP', logo: sapLogo },
-  { name: 'Amazon Web Services', logo: awsLogo },
-  { name: 'Microsoft Azure', logo: azureLogo },
-  { name: 'Google Cloud', logo: googleCloudLogo },
-  { name: 'Oracle', logo: oracleLogo },
-  { name: 'Salesforce', logo: salesforceLogo },
-  { name: 'Siemens', logo: siemensLogo },
-  { name: 'Adobe', logo: adobeLogo },
-  { name: 'IBM', logo: ibmLogo },
-  { name: 'Snowflake', logo: snowflakeLogo },
-  { name: 'Cisco', logo: ciscoLogo },
-  { name: 'ServiceNow', logo: servicenowLogo },
-  { name: 'NVIDIA', logo: nvidiaLogo },
-  { name: 'Intel', logo: intelLogo },
-  { name: 'Red Hat', logo: redhatLogo },
-  { name: 'Kubernetes', logo: kubernetesLogo },
-  { name: 'Docker', logo: dockerLogo },
-  { name: 'React', logo: reactLogo },
-  { name: 'Python', logo: pythonLogo },
-  { name: 'MongoDB', logo: mongodbLogo },
+  { name: 'NVIDIA', category: 'Artificial Intelligence & Machine Learning', logo: nvidiaLogo },
+  { name: 'Python', category: 'Artificial Intelligence & Machine Learning', logo: pythonLogo },
+  { name: 'Amazon Web Services', category: 'Cloud Computing', logo: awsLogo },
+  { name: 'Microsoft Azure', category: 'Cloud Computing', logo: azureLogo },
+  { name: 'Google Cloud', category: 'Cloud Computing', logo: googleCloudLogo },
+  { name: 'Kubernetes', category: 'DevOps & Platform Engineering', logo: kubernetesLogo },
+  { name: 'Docker', category: 'DevOps & Platform Engineering', logo: dockerLogo },
+  { name: 'Red Hat', category: 'DevOps & Platform Engineering', logo: redhatLogo },
+  { name: 'Snowflake', category: 'Data Engineering & Data Science', logo: snowflakeLogo },
+  { name: 'MongoDB', category: 'Data Engineering & Data Science', logo: mongodbLogo },
+  { name: 'Cisco', category: 'Cybersecurity & Digital Transformation', logo: ciscoLogo },
+  { name: 'IBM', category: 'Cybersecurity & Digital Transformation', logo: ibmLogo },
 ];
 
 const TechStack = () => {
@@ -55,9 +40,14 @@ const TechStack = () => {
   return (
     <section
       className="TechStack-techStackSection"
-      aria-label="Enterprise Tech Stacks"
-      style={{ padding: '1.25rem 0 2rem 0' }}
+      aria-label="Technology We Support"
     >
+      <div className="TechStack-techStackContainer">
+        <div className="TechStack-sectionHeadingWrap">
+          <h2 className="TechStack-sectionHeading">Technology We Support</h2>
+        </div>
+      </div>
+
       {/* Infinite Scrolling Marquee Carousel with Gradient Fade Masks */}
       <div className="TechStack-carouselWrapper TechStack-marqueeWrapper">
         <div className="TechStack-carouselTrack TechStack-marqueeTrack">
@@ -65,7 +55,7 @@ const TechStack = () => {
             <div
               key={`${tech.name}-${index}`}
               className="TechStack-gridCard group"
-              title={tech.name}
+              title={`${tech.name} — ${tech.category}`}
               aria-label={tech.name}
             >
               <div className="TechStack-logoContainer">

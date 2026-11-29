@@ -129,6 +129,8 @@ const figmaArticlesGrid = [
         'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=150',
     },
     category: 'IT Job Market Reports',
+    featuredImageUrl: '/images/gallery/operation-floor.jpg',
+    imageUrl: '/images/gallery/operation-floor.jpg',
   },
   {
     id: 'card-2',
@@ -156,6 +158,8 @@ const figmaArticlesGrid = [
         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150',
     },
     category: 'AI & Tech Trends',
+    featuredImageUrl: '/images/gallery/training-batch.jpg',
+    imageUrl: '/images/gallery/training-batch.jpg',
   },
   {
     id: 'card-3',
@@ -185,6 +189,8 @@ const figmaArticlesGrid = [
         'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150',
     },
     category: 'GCC Strategy',
+    featuredImageUrl: '/images/about-philosophy.jpg',
+    imageUrl: '/images/about-philosophy.jpg',
   },
   {
     id: 'card-4',
@@ -214,6 +220,8 @@ const figmaArticlesGrid = [
         'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=150',
     },
     category: 'Workforce Culture',
+    featuredImageUrl: '/images/about-hero.jpg',
+    imageUrl: '/images/about-hero.jpg',
   },
   {
     id: 'card-5',
@@ -241,6 +249,8 @@ const figmaArticlesGrid = [
         'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=150',
     },
     category: 'Recruitment Operations',
+    featuredImageUrl: '/images/gallery/operation-hub.jpg',
+    imageUrl: '/images/gallery/operation-hub.jpg',
   },
   {
     id: 'card-6',
@@ -269,6 +279,8 @@ const figmaArticlesGrid = [
         'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=150',
     },
     category: 'GCC Strategy',
+    featuredImageUrl: '/images/gallery/training-session.jpg',
+    imageUrl: '/images/gallery/training-session.jpg',
   },
 ];
 

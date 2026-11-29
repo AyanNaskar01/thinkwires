@@ -1,4 +1,5 @@
 import React from 'react';
+import { resolveArticleImage, FALLBACK_BLOG_IMAGES } from '../../utils/blogHelpers';
 
 const formatDisplayDate = (dateString) => {
   if (!dateString) return 'Recent';
@@ -27,43 +28,43 @@ const BlogCard = ({ article, onReadClick }) => {
     boxBg: '#f1f5f9',
   };
 
-  const coverImage = article.featuredImageUrl || article.imageUrl;
+  const coverImage = resolveArticleImage(article);
 
   return (
     <article className="FigmaBlogCard-container">
       {/* 16:9 Cover Image Banner */}
-      {coverImage && (
-        <div
+      <div
+        style={{
+          width: '100%',
+          aspectRatio: '16/9',
+          borderRadius: '12px',
+          overflow: 'hidden',
+          marginBottom: '1rem',
+          backgroundColor: '#f1f5f9',
+          cursor: 'pointer',
+        }}
+        onClick={() => onReadClick && onReadClick(article)}
+      >
+        <img
+          src={coverImage}
+          alt={article.title}
+          width={400}
+          height={225}
+          loading="lazy"
+          decoding="async"
           style={{
             width: '100%',
-            aspectRatio: '16/9',
-            borderRadius: '12px',
-            overflow: 'hidden',
-            marginBottom: '1rem',
-            backgroundColor: '#f1f5f9',
-            cursor: 'pointer',
+            height: '100%',
+            objectFit: 'cover',
+            objectPosition: 'center',
+            display: 'block',
           }}
-          onClick={() => onReadClick && onReadClick(article)}
-        >
-          <img
-            src={coverImage}
-            alt={article.title}
-            width={400}
-            height={225}
-            loading="lazy"
-            decoding="async"
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              display: 'block',
-            }}
-            onError={(e) => {
-              e.target.style.display = 'none';
-            }}
-          />
-        </div>
-      )}
+          onError={(e) => {
+            e.target.onerror = null;
+            e.target.src = FALLBACK_BLOG_IMAGES[0];
+          }}
+        />
+      </div>
 
       {/* Top Badge & Read Time Header */}
       <div className="FigmaBlogCard-topRow">

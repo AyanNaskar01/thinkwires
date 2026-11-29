@@ -8819,16 +8819,19 @@ textarea {
 
 .BlogPage-wrapper {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background-color: var(--color-background);
   color: var(--color-on-background);
 }
 
 .BlogPage-main {
   width: 100%;
+  flex: 1;
 }
 
 .BlogPage-gridSection {
-  padding: 2.5rem 0 3.5rem 0;
+  padding: 2rem 0 2.5rem 0;
 }
 
 .BlogPage-gridHeader {
@@ -9687,12 +9690,12 @@ textarea {
 .ResearchCollective-figmaSection {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 4.5rem 0;
+  padding: 3rem 0;
 }
 
 @media (max-width: 768px) {
   .ResearchCollective-figmaSection {
-    padding: 2.5rem 0;
+    padding: 2rem 0;
   }
 }
 
@@ -9802,12 +9805,12 @@ textarea {
 .NewsletterCTA-figmaSection {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 2.5rem 0 4.5rem 0;
+  padding: 1.5rem 0 2.5rem 0;
 }
 
 @media (max-width: 768px) {
   .NewsletterCTA-figmaSection {
-    padding: 1.5rem 0 3rem 0;
+    padding: 1.25rem 0 2rem 0;
   }
 }
 
@@ -10126,14 +10129,58 @@ textarea {
 /* --- Figma Contact Industry Trend CTA Banner --- */
 .ContactCTA-figmaSection {
   max-width: 1280px;
-  margin: 0 auto 4rem auto;
+  margin: 0 auto 2.5rem auto;
   padding: 0;
 }
 
 @media (max-width: 768px) {
   .ContactCTA-figmaSection {
-    margin: 0 auto 3rem auto;
+    margin: 0 auto 2rem auto;
   }
+}
+
+/* --- Article Reader HTML Content & Embedded Images --- */
+.BlogPage-articleHtml {
+  line-height: 1.8;
+  color: var(--color-on-surface-variant);
+  font-size: 1rem;
+  word-break: break-word;
+}
+
+.BlogPage-articleHtml h1,
+.BlogPage-articleHtml h2,
+.BlogPage-articleHtml h3,
+.BlogPage-articleHtml h4 {
+  color: var(--color-on-surface);
+  font-weight: 700;
+  margin: 1.5rem 0 0.75rem;
+  line-height: 1.35;
+}
+
+.BlogPage-articleHtml p {
+  margin: 0 0 1rem;
+}
+
+.BlogPage-articleHtml ul,
+.BlogPage-articleHtml ol {
+  padding-left: 1.35rem;
+  margin: 0 0 1.1rem;
+}
+
+.BlogPage-articleHtml li {
+  margin-bottom: 0.4rem;
+}
+
+.BlogPage-articleHtml img {
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: 460px;
+  object-fit: contain;
+  display: block;
+  margin: 1.5rem auto;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 .ContactCTA-figmaCard {
@@ -22546,12 +22593,25 @@ textarea {
 
 .TechStack-techStackSection {
   background-color: var(--color-surface-container, #ededf9);
-  padding: 3rem 0;
+  padding: 2.25rem 0 2.5rem;
   border-bottom: 1px solid var(--color-card-stroke, #e2e8f0);
   position: relative;
   z-index: 10;
   overflow: hidden;
   transition: background-color 0.25s ease;
+}
+
+.TechStack-sectionHeadingWrap {
+  text-align: center;
+  margin-bottom: 1.25rem;
+}
+
+.TechStack-sectionHeading {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-on-background, #0f172a);
+  margin: 0;
 }
 
 .TechStack-techStackContainer {

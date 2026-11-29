@@ -383,15 +383,10 @@ const NewHero = ({ onOpenModal }) => {
               </motion.h1>
 
               <motion.p variants={itemVariants} className="NewHero-description">
-                Connecting enterprise engineering leaders with high-caliber skilled
-                professionals and technology-driven solutions across{' '}
-                <strong className="text-slate-900 font-semibold">Artificial Intelligence (AI)</strong>,{' '}
-                <strong className="text-slate-900 font-semibold">Cloud Computing</strong>,{' '}
-                <strong className="text-slate-900 font-semibold">Cybersecurity</strong>,{' '}
-                <strong className="text-slate-900 font-semibold">Semiconductor</strong>,{' '}
-                <strong className="text-slate-900 font-semibold">Engineering</strong>, and{' '}
-                <strong className="text-slate-900 font-semibold">Digital Transformation</strong> within{' '}
-                <strong className="text-primary font-semibold">48 to 72 hours</strong>.
+                Whether you&apos;re scaling an AI initiative, strengthening cloud
+                infrastructure, securing digital assets, or driving enterprise
+                transformation — our staffing directors are ready. Reach out and
+                receive pre-vetted profiles in under 5 hours.
               </motion.p>
 
               {/* Dual Action CTAs with Motion Physics - Single Horizontal Row */}

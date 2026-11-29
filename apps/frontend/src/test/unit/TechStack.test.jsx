@@ -5,6 +5,16 @@ import { renderWithProviders } from '../test-utils';
 import TechStack from '../../components/HomeComponents/TechStack';
 
 describe('TechStack Brand Marquee Carousel Component', () => {
+  it('renders Technology We Support heading directly above the scroller without category cards', () => {
+    const { container } = renderWithProviders(<TechStack />);
+
+    expect(
+      screen.getByRole('heading', { name: /Technology We Support/i })
+    ).toBeInTheDocument();
+
+    expect(container.querySelector('.TechStack-categoriesBar')).toBeNull();
+  });
+
   it('renders marquee wrapper and carousel track with brand cards', () => {
     const { container } = renderWithProviders(<TechStack />);
 
@@ -19,51 +29,36 @@ describe('TechStack Brand Marquee Carousel Component', () => {
     expect(track).toBeInTheDocument();
   });
 
-  it('renders ServiceNow logo card with correct attributes and non-clipped dimensions', () => {
+  it('renders only technology logos relevant to the 5 supported categories', () => {
     renderWithProviders(<TechStack />);
 
-    const servicenowLogos = screen.getAllByRole('img', {
-      name: /servicenow logo/i,
-    });
-    expect(servicenowLogos.length).toBeGreaterThan(0);
-
-    const firstLogo = servicenowLogos[0];
-    expect(firstLogo).toHaveClass('TechStack-logoImg');
-    expect(firstLogo.getAttribute('src')).toBeTruthy();
-  });
-
-  it('renders all partner tech brand logos without truncation', () => {
-    renderWithProviders(<TechStack />);
-
-    const brands = [
-      'SAP',
+    const supportedBrands = [
+      'NVIDIA',
+      'Python',
       'Amazon Web Services',
       'Microsoft Azure',
       'Google Cloud',
-      'Oracle',
-      'Salesforce',
-      'Siemens',
-      'Adobe',
-      'IBM',
-      'Snowflake',
-      'Cisco',
-      'ServiceNow',
-      'NVIDIA',
-      'Intel',
-      'Red Hat',
       'Kubernetes',
       'Docker',
-      'React',
-      'Python',
+      'Red Hat',
+      'Snowflake',
       'MongoDB',
+      'Cisco',
+      'IBM',
     ];
 
-    brands.forEach((brand) => {
+    supportedBrands.forEach((brand) => {
       const brandLogos = screen.getAllByRole('img', {
         name: new RegExp(`${brand} logo`, 'i'),
       });
       expect(brandLogos.length).toBeGreaterThan(0);
     });
+
+    const excludedBrands = ['SAP', 'Salesforce', 'ServiceNow', 'Adobe', 'Siemens'];
+    excludedBrands.forEach((brand) => {
+      expect(
+        screen.queryByRole('img', { name: new RegExp(`${brand} logo`, 'i') })
+      ).toBeNull();
+    });
   });
 });
-
