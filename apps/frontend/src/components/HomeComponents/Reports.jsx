@@ -42,7 +42,6 @@ const Reports = () => {
   } = useSelector((state) => state.blog);
 
   const trackRef = useRef(null);
-  const [isPaused, setIsPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
   // Combine featured flagship paper and all published blog articles
@@ -210,26 +209,12 @@ const Reports = () => {
               Our Latest Tech &amp; Market Reports
             </h2>
           </div>
-          <div className="Reports-headerRight flex items-center gap-3">
-            {/* Play / Pause Toggle Button */}
-            <button
-              type="button"
-              className="Reports-pauseBtn"
-              onClick={() => setIsPaused((prev) => !prev)}
-              aria-label={isPaused ? 'Resume auto-sliding' : 'Pause auto-sliding'}
-              title={isPaused ? 'Resume auto-sliding' : 'Pause auto-sliding'}
-            >
-              <span className="material-symbols-outlined text-[20px]">
-                {isPaused ? 'play_arrow' : 'pause'}
-              </span>
-            </button>
-            <Link to="/blog" className="Reports-browseLink group">
-              <span>Browse All Reports</span>
-              <span className="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">
-                arrow_forward
-              </span>
-            </Link>
-          </div>
+          <Link to="/blog" className="Reports-browseLink group">
+            <span>Browse All Reports</span>
+            <span className="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">
+              arrow_forward
+            </span>
+          </Link>
         </div>
 
         {/* Infinite Scrolling Marquee Carousel with Gradient Masks & Hover Pause */}
@@ -243,7 +228,7 @@ const Reports = () => {
           <div
             ref={trackRef}
             className={`Reports-carouselTrack Reports-marqueeTrack ${
-              isPaused || isHovered ? 'is-paused' : ''
+              isHovered ? 'is-paused' : ''
             }`}
             tabIndex={0}
             role="region"

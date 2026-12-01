@@ -12,7 +12,6 @@ const Industries = () => {
     (state) => state.industries
   );
 
-  const [isPaused, setIsPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
@@ -50,27 +49,12 @@ const Industries = () => {
             </p>
           </div>
 
-          <div className="Industries-headerRight flex items-center gap-3">
-            {/* Play / Pause Toggle Button */}
-            <button
-              type="button"
-              className="Industries-navBtn"
-              onClick={() => setIsPaused((prev) => !prev)}
-              aria-label={isPaused ? 'Resume auto-sliding' : 'Pause auto-sliding'}
-              title={isPaused ? 'Resume auto-sliding' : 'Pause auto-sliding'}
-            >
-              <span className="material-symbols-outlined text-[20px]">
-                {isPaused ? 'play_arrow' : 'pause'}
-              </span>
-            </button>
-
-            <Link to="/industries" className="Industries-browseLink group">
-              <span>View All Sectors</span>
-              <span className="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">
-                arrow_forward
-              </span>
-            </Link>
-          </div>
+          <Link to="/industries" className="Industries-browseLink group">
+            <span>View All Sectors</span>
+            <span className="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">
+              arrow_forward
+            </span>
+          </Link>
         </div>
 
         {/* Continuous Infinite Marquee Carousel with Gradient Masks & Hover Pause */}
@@ -83,7 +67,7 @@ const Industries = () => {
         >
           <div
             className={`Industries-carouselTrack Industries-marqueeTrack ${
-              isPaused || isHovered ? 'is-paused' : ''
+              isHovered ? 'is-paused' : ''
             }`}
             role="region"
             aria-label="Industry Cards Carousel"

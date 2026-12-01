@@ -3,7 +3,6 @@ import ReactDOM from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { HelmetProvider } from 'react-helmet-async';
 import { store } from './store';
-import { ThemeProvider } from './ThemeProvider';
 import GlobalErrorBoundary from './components/common/GlobalErrorBoundary';
 import { GlobalErrorProvider } from './context/GlobalErrorContext';
 import App from './App.jsx';
@@ -13,13 +12,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <GlobalErrorBoundary>
       <Provider store={store}>
-        <ThemeProvider>
-          <GlobalErrorProvider>
-            <HelmetProvider>
-              <App />
-            </HelmetProvider>
-          </GlobalErrorProvider>
-        </ThemeProvider>
+        <GlobalErrorProvider>
+          <HelmetProvider>
+            <App />
+          </HelmetProvider>
+        </GlobalErrorProvider>
       </Provider>
     </GlobalErrorBoundary>
   </React.StrictMode>
