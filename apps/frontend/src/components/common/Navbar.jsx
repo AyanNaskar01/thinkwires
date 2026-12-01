@@ -335,7 +335,7 @@ const Navbar = () => {
                 <div className="Navbar-servicesHeader">
                   <span
                     className={`Navbar-navLink cursor-pointer select-none ${
-                      ['/resources', '/events', '/faqs', '/policies', '/life-at-thinkwires', '/benefits'].some((p) =>
+                      ['/resources', '/events', '/faqs', '/policies', '/life-at-thinkwires'].some((p) =>
                         location.pathname.startsWith(p)
                       )
                         ? 'Navbar-active'
@@ -412,15 +412,6 @@ const Navbar = () => {
                     onClick={closeMobileMenu}
                   >
                     Life at ThinkWires
-                  </Link>
-
-                  <Link
-                    to="/benefits"
-                    role="menuitem"
-                    className={`Navbar-dropdownItem ${isActive('/benefits')}`}
-                    onClick={closeMobileMenu}
-                  >
-                    Benefits
                   </Link>
                 </div>
               </li>
