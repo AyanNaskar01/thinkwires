@@ -1,19 +1,19 @@
 import React from 'react';
 import { describe, it, expect } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
 import { renderWithProviders } from '../test-utils';
 import BenefitsPage from '../../pages/BenefitsPage';
 
 describe('BenefitsPage Component', () => {
-  it('renders Hero, all 7 Benefits, 4 Culture Pillars, and 4 Testimonials', () => {
-    renderWithProviders(<BenefitsPage />);
+  it('renders single-page Hero and interactive expanding cards for all 7 Benefits', () => {
+    const { container } = renderWithProviders(<BenefitsPage />);
 
     // Hero
     expect(
       screen.getByRole('heading', { level: 1, name: /Benefits Working with Thinkwires/i })
     ).toBeInTheDocument();
 
-    // 7 Benefits from DOCX
+    // 7 Benefits
     expect(screen.getByText('Reliable & Timely Compensation')).toBeInTheDocument();
     expect(screen.getByText('Work-Life Harmony')).toBeInTheDocument();
     expect(screen.getByText('Learning & Professional Growth')).toBeInTheDocument();
@@ -22,20 +22,20 @@ describe('BenefitsPage Component', () => {
     expect(screen.getByText('Career Guidance & Development')).toBeInTheDocument();
     expect(screen.getByText('Global Career Exposure')).toBeInTheDocument();
 
-    // 4 Employee-Centric Culture Pillars from DOCX
-    expect(
-      screen.getByRole('heading', { name: /How Thinkwires Creates an Employee-Centric Culture/i })
-    ).toBeInTheDocument();
-    expect(screen.getByText('Encourage Diverse Perspectives')).toBeInTheDocument();
-    expect(screen.getByText('Invest in Continuous Professional Development')).toBeInTheDocument();
-    expect(screen.getByText('Celebrate Contributions and Achievements')).toBeInTheDocument();
-    expect(screen.getByText('Listen, Learn, and Act on Employee Feedback')).toBeInTheDocument();
+    // Interactive expand deck
+    const cards = container.querySelectorAll('.TW-ExpandDeck-card');
+    expect(cards.length).toBe(7);
 
-    // 4 Testimonials from DOCX
-    expect(screen.getByRole('heading', { name: /Employee Testimonials/i })).toBeInTheDocument();
-    expect(screen.getByText('Sanjana Choudry')).toBeInTheDocument();
-    expect(screen.getByText('Vishal Kumar')).toBeInTheDocument();
-    expect(screen.getByText('Manju Sinha')).toBeInTheDocument();
-    expect(screen.getByText('Amit Choudhary')).toBeInTheDocument();
+    // Click first card to expand it
+    fireEvent.click(cards[0]);
+    expect(cards[0]).toHaveClass('is-expanded');
+
+    // Extra sections removed for single-page content
+    expect(
+      screen.queryByRole('heading', { name: /How Thinkwires Creates an Employee-Centric Culture/i })
+    ).toBeNull();
+    expect(
+      screen.queryByRole('heading', { name: /Employee Testimonials/i })
+    ).toBeNull();
   });
 });
