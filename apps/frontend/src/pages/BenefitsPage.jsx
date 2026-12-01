@@ -1,72 +1,150 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
-import {
-  EMPLOYEE_BENEFITS,
-  EMPLOYEE_CENTRIC_CULTURE,
-  EMPLOYEE_TESTIMONIALS,
-} from '../data/teamData';
+import { EMPLOYEE_BENEFITS } from '../data/teamData';
 
-const BenefitIcon = ({ type }) => {
-  switch (type) {
-    case 'wallet':
-      return (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
-          <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
-          <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
-        </svg>
-      );
-    case 'laptop':
-      return (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="4" width="18" height="12" rx="2" />
-          <line x1="2" y1="20" x2="22" y2="20" />
-        </svg>
-      );
-    case 'graduation':
-      return (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-          <path d="M6 12v5c3 3 9 3 12 0v-5" />
-        </svg>
-      );
-    case 'shield':
-      return (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          <path d="m9 12 2 2 4-4" />
-        </svg>
-      );
-    case 'trending':
-      return (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
-          <polyline points="17 6 23 6 23 12" />
-        </svg>
-      );
-    case 'compass':
-      return (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="10" />
-          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-        </svg>
-      );
-    case 'globe':
-    default:
-      return (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="10" />
-          <line x1="2" y1="12" x2="22" y2="12" />
-          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-        </svg>
-      );
-  }
+const BENEFIT_VISUALS = {
+  'ben-compensation': {
+    topImg:
+      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+    bottomImg:
+      'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=800&q=80',
+    badge: 'On-Time Payroll',
+  },
+  'ben-harmony': {
+    topImg:
+      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
+    bottomImg:
+      'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
+    badge: 'Remote & Hybrid',
+  },
+  'ben-learning': {
+    topImg:
+      'https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=800&q=80',
+    bottomImg:
+      'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80',
+    badge: 'Mentorship & Growth',
+  },
+  'ben-statutory': {
+    topImg:
+      'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=800&q=80',
+    bottomImg:
+      'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=800&q=80',
+    badge: 'EPF, ESIC & EPS',
+  },
+  'ben-opportunities': {
+    topImg:
+      'https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=800&q=80',
+    bottomImg:
+      'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80',
+    badge: 'Recognition & Scope',
+  },
+  'ben-guidance': {
+    topImg:
+      'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80',
+    bottomImg:
+      'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80',
+    badge: '1:1 Counseling',
+  },
+  'ben-global': {
+    topImg:
+      'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80',
+    bottomImg:
+      'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80',
+    badge: 'India & Global',
+  },
+};
+
+const ExpandableBenefitRow = ({ items, defaultActiveId }) => {
+  const [activeId, setActiveId] = useState(defaultActiveId || items[0]?.id);
+
+  return (
+    <div className="TW-ExpandDeck-row">
+      {items.map((benefit) => {
+        const isActive = activeId === benefit.id;
+        const visual = BENEFIT_VISUALS[benefit.id] || {
+          topImg: '/images/about-philosophy.jpg',
+          bottomImg: '/images/about-hero.jpg',
+          badge: benefit.badge,
+        };
+
+        return (
+          <article
+            key={benefit.id}
+            className={`TW-ExpandDeck-card ${isActive ? 'is-expanded' : ''}`}
+            onMouseEnter={() => setActiveId(benefit.id)}
+            onClick={() => setActiveId(benefit.id)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setActiveId(benefit.id);
+              }
+            }}
+            tabIndex={0}
+            aria-expanded={isActive}
+          >
+            {/* Subtle decorative circles on collapsed pastel cards */}
+            <div className="TW-ExpandDeck-orb TW-ExpandDeck-orb--1" aria-hidden="true" />
+            <div className="TW-ExpandDeck-orb TW-ExpandDeck-orb--2" aria-hidden="true" />
+
+            <div className="TW-ExpandDeck-contentCol">
+              <div>
+                <span className="TW-ExpandDeck-tag">{benefit.tag || visual.badge}</span>
+                <h2 className="TW-ExpandDeck-title">{benefit.title}</h2>
+                <p className="TW-ExpandDeck-desc">{benefit.description}</p>
+              </div>
+
+              <div className="TW-ExpandDeck-footer">
+                <Link
+                  to="/jobs"
+                  className="TW-ExpandDeck-link"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <span>Explore Roles</span>
+                  <span className="TW-ExpandDeck-arrowCircle" aria-hidden="true">
+                    {isActive ? (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                      </svg>
+                    ) : (
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                        <line x1="7" y1="17" x2="17" y2="7" />
+                        <polyline points="7 7 17 7 17 17" />
+                      </svg>
+                    )}
+                  </span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Single rounded media frame visible when expanded */}
+            <div className="TW-ExpandDeck-mediaCol" aria-hidden={!isActive}>
+              <div className="TW-ExpandDeck-mediaFrame">
+                <img
+                  src={visual.topImg}
+                  alt={benefit.title}
+                  loading="lazy"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = '/images/about-philosophy.jpg';
+                  }}
+                />
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
 };
 
 const BenefitsPage = () => {
+  const firstRowBenefits = EMPLOYEE_BENEFITS.slice(0, 4);
+  const secondRowBenefits = EMPLOYEE_BENEFITS.slice(4);
+
   return (
     <div className="BenefitsPage-wrapper">
       <Helmet>
@@ -81,7 +159,7 @@ const BenefitsPage = () => {
         />
         <meta
           property="og:description"
-          content="Discover how Thinkwires supports financial stability, work-life harmony, career development, and an employee-centric culture."
+          content="Discover how Thinkwires supports financial stability, work-life harmony, career development, and global career exposure."
         />
         <meta property="og:image" content="https://thinkwires.com/og-image.jpg" />
       </Helmet>
@@ -135,140 +213,19 @@ const BenefitsPage = () => {
           </header>
 
           {/* =================================================================
-              2. CORE BENEFITS GRID (7 Benefits from DOCX)
+              2. INTERACTIVE EXPANDING BENEFITS DECK (Pinterest Reference Style)
               ================================================================= */}
           <section className="TW-BenefitsSection-root">
             <div className="TW-Life-container">
-              <div className="TW-SectionHeader text-center">
-                <span className="TW-SectionPill">EMPLOYEE BENEFITS &amp; WELL-BEING</span>
-                <h2 className="TW-SectionTitle">Everything You Need to Thrive</h2>
-                <p className="TW-SectionSubtitle">
-                  From on-time compensation and statutory social security to personalized career
-                  guidance and global exposure.
-                </p>
-              </div>
-
-              <div className="TW-BenefitsGrid-container">
-                {EMPLOYEE_BENEFITS.map((benefit, index) => {
-                  const isLastOdd =
-                    EMPLOYEE_BENEFITS.length % 3 === 1 && index === EMPLOYEE_BENEFITS.length - 1;
-                  return (
-                    <div
-                      key={benefit.id}
-                      className={`TW-BenefitCard-root${isLastOdd ? ' TW-BenefitCard-root--wide' : ''}`}
-                    >
-                      <div className="TW-BenefitCard-top">
-                        <div className="TW-BenefitCard-iconBox">
-                          <BenefitIcon type={benefit.icon} />
-                        </div>
-                        <span className="TW-BenefitCard-badge">{benefit.badge}</span>
-                      </div>
-                      <span className="TW-BenefitCard-tag">{benefit.tag}</span>
-                      <h3 className="TW-BenefitCard-title">{benefit.title}</h3>
-                      <p className="TW-BenefitCard-desc">{benefit.description}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          {/* =================================================================
-              3. EMPLOYEE-CENTRIC CULTURE (4 Pillars from DOCX)
-              ================================================================= */}
-          <section className="TW-BenefitsCulture-section">
-            <div className="TW-Life-container">
-              <div className="TW-SectionHeader text-center">
-                <span className="TW-SectionPill">PEOPLE-FIRST PHILOSOPHY</span>
-                <h2 className="TW-SectionTitle">
-                  How Thinkwires Creates an Employee-Centric Culture
-                </h2>
-                <p className="TW-SectionSubtitle">
-                  Four core commitments that guide how we communicate, invest in growth,
-                  recognize achievements, and act on feedback.
-                </p>
-              </div>
-
-              <div className="TW-BenefitsCulture-grid">
-                {EMPLOYEE_CENTRIC_CULTURE.map((pillar) => (
-                  <article key={pillar.id} className="TW-BenefitsCulture-card">
-                    <div className="TW-BenefitsCulture-num">{pillar.number}</div>
-                    <h3 className="TW-BenefitsCulture-title">{pillar.title}</h3>
-                    <p className="TW-BenefitsCulture-desc">{pillar.description}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* =================================================================
-              4. EMPLOYEE TESTIMONIALS (4 Stories from DOCX)
-              ================================================================= */}
-          <section className="TW-BenefitsTestimonials-section">
-            <div className="TW-Life-container">
-              <div className="TW-SectionHeader text-center">
-                <span className="TW-SectionPill">VOICES OF THINKWIRES</span>
-                <h2 className="TW-SectionTitle">Employee Testimonials</h2>
-                <p className="TW-SectionSubtitle">
-                  Hear directly from our consultants, account managers, and HR specialists about
-                  their growth and day-to-day experience at Thinkwires.
-                </p>
-              </div>
-
-              <div className="TW-BenefitsTestimonials-grid">
-                {EMPLOYEE_TESTIMONIALS.map((item) => (
-                  <blockquote key={item.id} className="TW-BenefitsTestimonial-card">
-                    <div className="TW-BenefitsTestimonial-quoteMark" aria-hidden="true">
-                      &ldquo;
-                    </div>
-                    <p className="TW-BenefitsTestimonial-quote">{item.quote}</p>
-                    <footer className="TW-BenefitsTestimonial-author">
-                      <div className="TW-BenefitsTestimonial-avatar" aria-hidden="true">
-                        {item.initials}
-                      </div>
-                      <div>
-                        <div className="TW-BenefitsTestimonial-name">{item.name}</div>
-                        <div className="TW-BenefitsTestimonial-role">{item.role}</div>
-                      </div>
-                    </footer>
-                  </blockquote>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* =================================================================
-              5. CLOSING CTA
-              ================================================================= */}
-          <section className="TW-ClosingCTA-section">
-            <div className="TW-Life-container">
-              <div className="TW-ClosingCTA-card">
-                <div className="TW-ClosingCTA-aura" aria-hidden="true" />
-                <div className="TW-ClosingCTA-content">
-                  <span className="TW-ClosingCTA-pill">CAREER OPPORTUNITIES</span>
-                  <h2 className="TW-ClosingCTA-title">Ready to Grow with Thinkwires?</h2>
-                  <p className="TW-ClosingCTA-desc">
-                    Join a workplace built around transparency, continuous learning, and meaningful
-                    global opportunities. Explore open roles or connect with our team today.
-                  </p>
-
-                  <div className="TW-ClosingCTA-actions">
-                    <Link to="/jobs" className="TW-ClosingCTA-btnPrimary">
-                      <span>Explore Open Positions</span>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                        <polyline points="12 5 19 12 12 19" />
-                      </svg>
-                    </Link>
-
-                    <Link to="/contact" className="TW-ClosingCTA-btnSecondary">
-                      <span>Contact Our Team</span>
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <polyline points="9 18 15 12 9 6" />
-                      </svg>
-                    </Link>
-                  </div>
-                </div>
+              <div className="TW-ExpandDeck-wrapper">
+                <ExpandableBenefitRow
+                  items={firstRowBenefits}
+                  defaultActiveId={firstRowBenefits[1]?.id}
+                />
+                <ExpandableBenefitRow
+                  items={secondRowBenefits}
+                  defaultActiveId={secondRowBenefits[1]?.id}
+                />
               </div>
             </div>
           </section>
