@@ -14,7 +14,7 @@ export const fallbackContactData = {
     heading: "Let's Build Your",
     headingHighlight: 'Next Engineering Squad.',
     description:
-      'Whether you need specialized SAP talent, cross-border EOR solutions, or a dedicated DevOps squad — our staffing directors are ready. Reach out and receive pre-vetted profiles in under 5 hours.',
+      "Whether you're scaling an AI initiative, strengthening cloud infrastructure, securing digital assets, or driving enterprise transformation — our staffing directors are ready. Reach out and receive pre-vetted profiles in under 5 hours.",
   },
   officeLocations: [
     {

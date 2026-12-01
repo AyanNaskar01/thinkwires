@@ -7,7 +7,7 @@ const ContactHero = ({ data }) => {
     badge = 'Contact Thinkwires • We Respond Within 5 Hours',
     heading = "Let's Build Your",
     headingHighlight = 'Next Engineering Squad.',
-    description = 'Our staffing directors are ready. Reach out and receive pre-vetted profiles in under 5 hours.',
+    description = "Whether you're scaling an AI initiative, strengthening cloud infrastructure, securing digital assets, or driving enterprise transformation — our staffing directors are ready. Reach out and receive pre-vetted profiles in under 5 hours.",
   } = data || {};
 
   return (
