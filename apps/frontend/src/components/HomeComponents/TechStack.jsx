@@ -1,39 +1,93 @@
 import React, { useMemo } from 'react';
 
-// Relevant technology logos mapped exclusively to our 5 supported categories:
-// AI & ML, Cloud Computing, DevOps & Platform Engineering, Data Engineering & Data Science, Cybersecurity & Digital Transformation
-import nvidiaLogo from '../../assets/tech-logos/nvidia.svg';
-import pythonLogo from '../../assets/tech-logos/python.svg';
+// Official SVG logos mapped exclusively to the 7 approved technology categories:
+// 1. Artificial Intelligence & Machine Learning (TensorFlow, PyTorch)
+// 2. Generative AI, LLM & MLOps (Hugging Face)
+// 3. Cloud Computing (AWS, Microsoft Azure, Google Cloud)
+// 4. DevOps, Kubernetes & Platform Engineering (Docker, Kubernetes)
+// 5. Data Engineering & Data Science (Snowflake, MongoDB)
+// 6. Cybersecurity & Digital Transformation (Cloudflare)
+// 7. SAP (SAP)
+import tensorflowLogo from '../../assets/tech-logos/tensorflow.svg';
+import pytorchLogo from '../../assets/tech-logos/pytorch.svg';
+import huggingfaceLogo from '../../assets/tech-logos/huggingface.svg';
 import awsLogo from '../../assets/tech-logos/aws.svg';
 import azureLogo from '../../assets/tech-logos/microsoft-azure.svg';
 import googleCloudLogo from '../../assets/tech-logos/google-cloud.svg';
-import kubernetesLogo from '../../assets/tech-logos/kubernetes.svg';
 import dockerLogo from '../../assets/tech-logos/docker.svg';
-import redhatLogo from '../../assets/tech-logos/redhat.svg';
+import kubernetesLogo from '../../assets/tech-logos/kubernetes.svg';
 import snowflakeLogo from '../../assets/tech-logos/snowflake.svg';
 import mongodbLogo from '../../assets/tech-logos/mongodb.svg';
-import ciscoLogo from '../../assets/tech-logos/cisco.svg';
-import ibmLogo from '../../assets/tech-logos/ibm.svg';
+import cloudflareLogo from '../../assets/tech-logos/cloudflare.svg';
+import sapLogo from '../../assets/tech-logos/sap.svg';
 
-const STATIC_TECH_STACK = [
-  { name: 'NVIDIA', category: 'Artificial Intelligence & Machine Learning', logo: nvidiaLogo },
-  { name: 'Python', category: 'Artificial Intelligence & Machine Learning', logo: pythonLogo },
-  { name: 'Amazon Web Services', category: 'Cloud Computing', logo: awsLogo },
-  { name: 'Microsoft Azure', category: 'Cloud Computing', logo: azureLogo },
-  { name: 'Google Cloud', category: 'Cloud Computing', logo: googleCloudLogo },
-  { name: 'Kubernetes', category: 'DevOps & Platform Engineering', logo: kubernetesLogo },
-  { name: 'Docker', category: 'DevOps & Platform Engineering', logo: dockerLogo },
-  { name: 'Red Hat', category: 'DevOps & Platform Engineering', logo: redhatLogo },
-  { name: 'Snowflake', category: 'Data Engineering & Data Science', logo: snowflakeLogo },
-  { name: 'MongoDB', category: 'Data Engineering & Data Science', logo: mongodbLogo },
-  { name: 'Cisco', category: 'Cybersecurity & Digital Transformation', logo: ciscoLogo },
-  { name: 'IBM', category: 'Cybersecurity & Digital Transformation', logo: ibmLogo },
+const SUPPORTED_TECH_ITEMS = [
+  {
+    name: 'TensorFlow',
+    category: 'Artificial Intelligence & Machine Learning',
+    logo: tensorflowLogo,
+  },
+  {
+    name: 'PyTorch',
+    category: 'Artificial Intelligence & Machine Learning',
+    logo: pytorchLogo,
+  },
+  {
+    name: 'Hugging Face',
+    category: 'Generative AI, LLM & MLOps',
+    logo: huggingfaceLogo,
+  },
+  {
+    name: 'Amazon Web Services',
+    category: 'Cloud Computing',
+    logo: awsLogo,
+  },
+  {
+    name: 'Microsoft Azure',
+    category: 'Cloud Computing',
+    logo: azureLogo,
+  },
+  {
+    name: 'Google Cloud',
+    category: 'Cloud Computing',
+    logo: googleCloudLogo,
+  },
+  {
+    name: 'Docker',
+    category: 'DevOps, Kubernetes & Platform Engineering',
+    logo: dockerLogo,
+  },
+  {
+    name: 'Kubernetes',
+    category: 'DevOps, Kubernetes & Platform Engineering',
+    logo: kubernetesLogo,
+  },
+  {
+    name: 'Snowflake',
+    category: 'Data Engineering & Data Science',
+    logo: snowflakeLogo,
+  },
+  {
+    name: 'MongoDB',
+    category: 'Data Engineering & Data Science',
+    logo: mongodbLogo,
+  },
+  {
+    name: 'Cloudflare',
+    category: 'Cybersecurity & Digital Transformation',
+    logo: cloudflareLogo,
+  },
+  {
+    name: 'SAP',
+    category: 'SAP',
+    logo: sapLogo,
+  },
 ];
 
 const TechStack = () => {
-  // Duplicate the static items for seamless continuous CSS marquee scroll
+  // Duplicate the approved items for seamless continuous CSS marquee scroll
   const marqueeItems = useMemo(
-    () => [...STATIC_TECH_STACK, ...STATIC_TECH_STACK],
+    () => [...SUPPORTED_TECH_ITEMS, ...SUPPORTED_TECH_ITEMS],
     []
   );
 
@@ -51,27 +105,31 @@ const TechStack = () => {
       {/* Infinite Scrolling Marquee Carousel with Gradient Fade Masks */}
       <div className="TechStack-carouselWrapper TechStack-marqueeWrapper">
         <div className="TechStack-carouselTrack TechStack-marqueeTrack">
-          {marqueeItems.map((tech, index) => (
-            <div
-              key={`${tech.name}-${index}`}
-              className="TechStack-gridCard group"
-              title={`${tech.name} — ${tech.category}`}
-              aria-label={tech.name}
-            >
-              <div className="TechStack-logoContainer">
-                <img
-                  src={tech.logo}
-                  alt={`${tech.name} logo`}
-                  className="TechStack-logoImg"
-                  width={48}
-                  height={48}
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                />
+          {marqueeItems.map((tech, index) => {
+            const isPrimary = index < SUPPORTED_TECH_ITEMS.length;
+            return (
+              <div
+                key={`${tech.name}-${index}`}
+                className="TechStack-gridCard group"
+                title={`${tech.name} — ${tech.category}`}
+                aria-label={isPrimary ? tech.name : undefined}
+                aria-hidden={!isPrimary ? 'true' : undefined}
+              >
+                <div className="TechStack-logoContainer">
+                  <img
+                    src={tech.logo}
+                    alt={`${tech.name} logo`}
+                    className="TechStack-logoImg"
+                    width={48}
+                    height={48}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                  />
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
