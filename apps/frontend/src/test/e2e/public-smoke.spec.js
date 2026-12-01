@@ -18,28 +18,20 @@ test.describe('Public Website Smoke Tests', () => {
     await expect(jobsLink).toBeVisible();
   });
 
-  test('toggles light/dark theme when user clicks theme button', async ({
+  test('uses light theme permanently with no theme toggle button', async ({
     page,
   }) => {
     await page.goto('/');
 
-    // Locate the theme toggle button (by aria-label or id or text)
-    const themeBtn = page
-      .locator(
-        'button[aria-label*="theme" i], button[id*="theme" i], .theme-toggle'
-      )
-      .first();
+    const themeBtn = page.locator(
+      'button[aria-label*="theme" i], [data-testid="desktop-theme-toggle"], [data-testid="mobile-theme-toggle"]'
+    );
+    await expect(themeBtn).toHaveCount(0);
 
-    if (await themeBtn.isVisible()) {
-      const initialTheme = await page.evaluate(
-        () => document.documentElement.getAttribute('data-theme') || 'light'
-      );
-      await themeBtn.click();
-      const updatedTheme = await page.evaluate(() =>
-        document.documentElement.getAttribute('data-theme')
-      );
-      expect(updatedTheme).not.toBe(initialTheme);
-    }
+    const activeTheme = await page.evaluate(
+      () => document.documentElement.getAttribute('data-theme') || 'light'
+    );
+    expect(activeTheme).toBe('light');
   });
 
   test('navigates to Jobs board and renders requisitions', async ({ page }) => {

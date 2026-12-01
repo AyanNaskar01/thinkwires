@@ -15,7 +15,7 @@ describe('Navbar Component & Mobile Top Bar Refactor (Issue #119)', () => {
     document.documentElement.removeAttribute('data-theme');
   });
 
-  it('renders top bar on default desktop layout with contact info and desktop theme toggle', () => {
+  it('renders top bar on default desktop layout with contact info and without theme toggles', () => {
     renderWithProviders(<Navbar />);
 
     expect(screen.getByText(/India & USA \/ Canada/i)).toBeInTheDocument();
@@ -26,9 +26,9 @@ describe('Navbar Component & Mobile Top Bar Refactor (Issue #119)', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('info@thinkwires.com')).toBeInTheDocument();
 
-    const desktopToggle = screen.getByTestId('desktop-theme-toggle');
-    expect(desktopToggle).toBeInTheDocument();
-    expect(desktopToggle).toHaveAttribute('aria-label', 'Toggle Theme');
+    expect(screen.queryByTestId('desktop-theme-toggle')).toBeNull();
+    expect(screen.queryByTestId('mobile-theme-toggle')).toBeNull();
+    expect(document.documentElement.getAttribute('data-theme')).not.toBe('dark');
   });
 
   it('calibrates dynamic navigation height variables on document root', () => {
@@ -37,37 +37,6 @@ describe('Navbar Component & Mobile Top Bar Refactor (Issue #119)', () => {
     expect(
       document.documentElement.style.getPropertyValue('--nav-height')
     ).toBeDefined();
-  });
-
-  it('renders mobile theme toggle inside mobile navigation drawer with initial state', () => {
-    renderWithProviders(<Navbar />);
-
-    const mobileToggle = screen.getByTestId('mobile-theme-toggle');
-    expect(mobileToggle).toBeInTheDocument();
-    expect(mobileToggle).toHaveAttribute('aria-label', 'Switch to dark mode');
-    expect(mobileToggle).toHaveTextContent('Dark Mode');
-  });
-
-  it('toggles theme when mobile theme toggle is clicked', async () => {
-    const { user } = renderWithProviders(<Navbar />);
-
-    const mobileToggle = screen.getByTestId('mobile-theme-toggle');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-    expect(mobileToggle).toHaveTextContent('Dark Mode');
-
-    await user.click(mobileToggle);
-
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-    expect(localStorage.getItem('thinkwire-theme')).toBe('dark');
-    expect(mobileToggle).toHaveTextContent('Light Mode');
-    expect(mobileToggle).toHaveAttribute('aria-label', 'Switch to light mode');
-
-    await user.click(mobileToggle);
-
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-    expect(localStorage.getItem('thinkwire-theme')).toBe('light');
-    expect(mobileToggle).toHaveTextContent('Dark Mode');
-    expect(mobileToggle).toHaveAttribute('aria-label', 'Switch to dark mode');
   });
 
   it('toggles mobile menu open and close on hamburger button click', async () => {
@@ -92,23 +61,17 @@ describe('Navbar Component & Mobile Top Bar Refactor (Issue #119)', () => {
     expect(navContent).not.toHaveClass('Navbar-mobileMenuOpen');
   });
 
-  it('verifies index.css hides .Navbar-topBar on screens <= 768px and configures mobile toggle', () => {
+  it('verifies index.css hides .Navbar-topBar on screens <= 768px and removes dark theme styles', () => {
     const cssPath = path.resolve(__dirname, '../../index.css');
     const cssContent = fs.readFileSync(cssPath, 'utf8');
 
-    // Verify .Navbar-mobileThemeToggle is hidden by default on desktop
-    expect(cssContent).toMatch(
-      /\.Navbar-mobileThemeToggle\s*\{\s*display:\s*none;/
-    );
+    expect(cssContent).not.toContain('.Navbar-themeToggle');
+    expect(cssContent).not.toContain('.Navbar-mobileThemeToggle');
+    expect(cssContent).not.toContain("[data-theme='dark']");
 
     // Verify media query (max-width: 768px) hides .Navbar-topBar
     const media768Regex =
       /@media\s*\(\s*max-width:\s*768px\s*\)[^{]*\{[\s\S]*?\.Navbar-topBar\s*\{[\s\S]*?display:\s*none;[\s\S]*?\}/;
     expect(cssContent).toMatch(media768Regex);
-
-    // Verify .Navbar-mobileThemeToggle is styled for mobile drawer
-    expect(cssContent).toMatch(
-      /\.Navbar-mobileThemeToggle\s*\{[\s\S]*?display:\s*flex;/
-    );
   });
 });

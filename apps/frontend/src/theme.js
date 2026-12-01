@@ -11,7 +11,7 @@
  *
  *   1. CSS Custom Properties (`index.css`)
  *      The source of truth. All design tokens are defined as CSS variables
- *      on `:root` (light mode) and `[data-theme="dark"]` (dark mode).
+ *      on `:root` (permanent light theme).
  *      Example: `--color-primary: #0037B0;`
  *
  *   2. This File (`theme.js`)
@@ -40,13 +40,6 @@
  *   <div style={{ color: '#0037B0' }}>...</div>
  *   // Instead: <div style={{ color: 'var(--color-primary)' }}>...</div>
  *
- * ─── Dark Mode ─────────────────────────────────────────────────────────────────
- * Dark mode is applied automatically by the ThemeProvider via the
- * `data-theme="dark"` attribute on <html>. CSS variables automatically
- * resolve to dark-mode overrides — no JavaScript re-theming required.
- *
- * @see ThemeProvider.jsx — manages theme state and persistence
- * @see useTheme.js       — React hook to read/toggle the active theme
  * @see index.css         — CSS variable definitions (source of truth)
  */
 

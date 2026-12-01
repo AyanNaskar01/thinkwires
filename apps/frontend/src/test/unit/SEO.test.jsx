@@ -4,7 +4,6 @@ import { render, waitFor } from '@testing-library/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
-import { ThemeProvider } from '../../ThemeProvider';
 import { createTestStore } from '../test-utils';
 
 import HomePage from '../../pages/HomePage';
@@ -16,13 +15,11 @@ import ServicesPage from '../../pages/ServicesPage';
 function renderPage(ui, { store = createTestStore(), initialEntries = ['/'] } = {}) {
   return render(
     <Provider store={store}>
-      <ThemeProvider>
-        <HelmetProvider>
-          <MemoryRouter initialEntries={initialEntries}>
-            {ui}
-          </MemoryRouter>
-        </HelmetProvider>
-      </ThemeProvider>
+      <HelmetProvider>
+        <MemoryRouter initialEntries={initialEntries}>
+          {ui}
+        </MemoryRouter>
+      </HelmetProvider>
     </Provider>
   );
 }

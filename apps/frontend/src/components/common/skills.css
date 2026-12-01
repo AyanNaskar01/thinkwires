@@ -23,11 +23,6 @@
   cursor: text;
 }
 
-[data-theme='dark'] .tw-skill-tag-box {
-  background-color: #0f172a;
-  border-color: #334155;
-}
-
 .tw-skill-tag-box:focus-within {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
@@ -37,10 +32,6 @@
   background-color: #f8fafc;
   cursor: not-allowed;
   opacity: 0.7;
-}
-
-[data-theme='dark'] .tw-skill-tag-box.is-disabled {
-  background-color: #1e293b;
 }
 
 /* --- Tag Chips --- */
@@ -58,12 +49,6 @@
   border-radius: 6px;
   user-select: none;
   animation: twSkillChipFadeIn 0.16s ease-out;
-}
-
-[data-theme='dark'] .tw-skill-chip {
-  color: #93c5fd;
-  background-color: rgba(30, 58, 138, 0.35);
-  border-color: rgba(59, 130, 246, 0.4);
 }
 
 @keyframes twSkillChipFadeIn {
@@ -99,11 +84,6 @@
   background-color: #dbeafe;
 }
 
-[data-theme='dark'] .tw-skill-chip-remove:hover {
-  color: #ffffff;
-  background-color: #2563eb;
-}
-
 /* --- Interactive Input Field --- */
 .tw-skill-input-field {
   flex: 1 1 120px;
@@ -114,10 +94,6 @@
   padding: 0.2rem 0.1rem;
   font-size: 0.88rem;
   color: #0f172a;
-}
-
-[data-theme='dark'] .tw-skill-input-field {
-  color: #f1f5f9;
 }
 
 .tw-skill-input-field::placeholder {
@@ -144,13 +120,6 @@
   list-style: none;
 }
 
-[data-theme='dark'] .tw-skill-dropdown {
-  background-color: #0f172a;
-  border-color: #334155;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5),
-              0 8px 10px -6px rgba(0, 0, 0, 0.3);
-}
-
 .tw-skill-dropdown-header {
   display: flex;
   justify-content: space-between;
@@ -164,11 +133,6 @@
   border-bottom: 1px solid #f1f5f9;
 }
 
-[data-theme='dark'] .tw-skill-dropdown-header {
-  color: #94a3b8;
-  border-color: #1e293b;
-}
-
 .tw-skill-suggestion-item {
   display: flex;
   align-items: center;
@@ -180,18 +144,9 @@
   transition: background-color 0.12s ease;
 }
 
-[data-theme='dark'] .tw-skill-suggestion-item {
-  color: #e2e8f0;
-}
-
 .tw-skill-suggestion-item:hover,
 .tw-skill-suggestion-item.is-active {
   background-color: #f1f5f9;
-}
-
-[data-theme='dark'] .tw-skill-suggestion-item:hover,
-[data-theme='dark'] .tw-skill-suggestion-item.is-active {
-  background-color: #1e293b;
 }
 
 .tw-skill-item-main {
@@ -207,10 +162,6 @@
   text-underline-offset: 2px;
 }
 
-[data-theme='dark'] .tw-skill-highlight {
-  color: #60a5fa;
-}
-
 .tw-skill-category-badge {
   font-size: 0.68rem;
   font-weight: 600;
@@ -219,12 +170,6 @@
   background-color: #f1f5f9;
   color: #475569;
   border: 1px solid #e2e8f0;
-}
-
-[data-theme='dark'] .tw-skill-category-badge {
-  background-color: #1e293b;
-  color: #94a3b8;
-  border-color: #334155;
 }
 
 .tw-skill-custom-add-hint {
@@ -236,12 +181,6 @@
   border-top: 1px solid #f1f5f9;
 }
 
-[data-theme='dark'] .tw-skill-custom-add-hint {
-  color: #94a3b8;
-  background-color: #0b1120;
-  border-color: #1e293b;
-}
-
 .tw-skill-custom-add-key {
   display: inline-block;
   padding: 0.1rem 0.35rem;
@@ -251,11 +190,6 @@
   color: #334155;
   border-radius: 3px;
   margin: 0 0.15rem;
-}
-
-[data-theme='dark'] .tw-skill-custom-add-key {
-  background-color: #334155;
-  color: #f1f5f9;
 }
 
 /* --- Search Bar Autocomplete Dropdown Variant --- */
@@ -281,12 +215,6 @@
   list-style: none;
 }
 
-[data-theme='dark'] .tw-skill-search-dropdown {
-  background-color: #0f172a;
-  border-color: #334155;
-  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.6);
-}
-
 .tw-skill-search-item {
   display: flex;
   align-items: center;
@@ -298,20 +226,10 @@
   transition: background-color 0.12s ease;
 }
 
-[data-theme='dark'] .tw-skill-search-item {
-  color: #e2e8f0;
-}
-
 .tw-skill-search-item:hover,
 .tw-skill-search-item.is-active {
   background-color: #eff6ff;
   color: #1d4ed8;
-}
-
-[data-theme='dark'] .tw-skill-search-item:hover,
-[data-theme='dark'] .tw-skill-search-item.is-active {
-  background-color: #1e293b;
-  color: #93c5fd;
 }
 
 /* --- Container Wrappers in Search Layouts --- */
@@ -349,10 +267,6 @@
   padding: 0;
 }
 
-[data-theme='dark'] .NewHero-skillSearchWrap .NewHero-fieldInput {
-  color: #f8fafc;
-}
-
 .NewHero-skillSearchWrap .tw-skill-search-dropdown {
   position: absolute;
   top: calc(100% + 14px);
@@ -373,12 +287,6 @@
   animation: twDropdownFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-[data-theme='dark'] .NewHero-skillSearchWrap .tw-skill-search-dropdown {
-  background-color: #1e293b;
-  border-color: #334155;
-  box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.6);
-}
-
 /* Independent Vertical Scrollbar */
 .tw-skill-search-dropdown::-webkit-scrollbar {
   width: 6px;
@@ -393,6 +301,3 @@
   border-radius: 9999px;
 }
 
-[data-theme='dark'] .tw-skill-search-dropdown::-webkit-scrollbar-thumb {
-  background: #475569;
-}

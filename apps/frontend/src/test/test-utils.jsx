@@ -21,7 +21,6 @@ import findTalentReducer from '../store/slices/findTalentSlice';
 import candidatePortalReducer from '../store/slices/candidatePortalSlice';
 
 import { HelmetProvider } from 'react-helmet-async';
-import { ThemeProvider } from '../ThemeProvider';
 
 /**
  * Creates an isolated Redux store instance for testing
@@ -48,7 +47,7 @@ export function createTestStore(preloadedState = {}) {
 }
 
 /**
- * Custom render helper that wraps the component with Redux Provider, ThemeProvider, and MemoryRouter
+ * Custom render helper that wraps the component with Redux Provider, HelmetProvider, and MemoryRouter
  */
 export function renderWithProviders(
   ui,
@@ -62,13 +61,11 @@ export function renderWithProviders(
   function Wrapper({ children }) {
     return (
       <Provider store={store}>
-        <ThemeProvider>
-          <HelmetProvider>
-            <MemoryRouter initialEntries={initialEntries}>
-              {children}
-            </MemoryRouter>
-          </HelmetProvider>
-        </ThemeProvider>
+        <HelmetProvider>
+          <MemoryRouter initialEntries={initialEntries}>
+            {children}
+          </MemoryRouter>
+        </HelmetProvider>
       </Provider>
     );
   }
