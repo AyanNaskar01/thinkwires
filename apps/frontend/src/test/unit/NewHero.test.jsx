@@ -30,6 +30,9 @@ describe('NewHero Component Layout & Headline Visibility', () => {
 
     const description = container.querySelector('.NewHero-description');
     expect(description).toBeInTheDocument();
+    expect(description).toHaveTextContent(
+      /Whether you're scaling an AI initiative, strengthening cloud infrastructure, securing digital assets, or driving enterprise transformation — our staffing directors are ready\. Reach out and receive pre-vetted profiles in under 5 hours\./i
+    );
   });
 });
 

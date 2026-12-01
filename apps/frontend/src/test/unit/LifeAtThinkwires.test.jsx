@@ -36,40 +36,52 @@ describe('LifeAtThinkwires Component (Comprehensive Culture & Experience Tests)'
     expect(screen.getAllByText('98%').length).toBeGreaterThan(0);
   });
 
-  it('renders Meet Our Team section with authentic employee profiles and interactive department filters', () => {
-    renderWithProviders(<LifeAtThinkwires />);
+  it('renders Meet Our Team section in a 2-row grid with the exact 6 employees in order and interactive department filters', () => {
+    const { container } = renderWithProviders(<LifeAtThinkwires />);
 
     expect(screen.getByRole('heading', { name: /Meet Our Team/i })).toBeInTheDocument();
+
+    // Verify 2-row grid container and no carousel/marquee
+    const grid = container.querySelector('.TW-TeamGrid-container');
+    expect(grid).toBeInTheDocument();
+    expect(container.querySelector('.TW-TeamCarousel-track')).toBeNull();
+
+    // Verify exact order of the 6 employees
+    const renderedNames = Array.from(grid.querySelectorAll('.TW-TeamCard-name')).map((el) =>
+      el.textContent.trim()
+    );
+    expect(renderedNames).toEqual([
+      'Naziya Husain',
+      'Anju Balyan',
+      'Ananya Mehta',
+      'Arjun Verma',
+      'Meera Iyer',
+      'Pooja Sharma',
+    ]);
 
     // Filter tabs
     const allTab = screen.getByRole('tab', { name: /All Team/i });
     const leadershipTab = screen.getByRole('tab', { name: /Leadership/i });
-    const engineeringTab = screen.getByRole('tab', { name: /Engineering/i });
+    const recruitmentTab = screen.getByRole('tab', { name: /HR & Recruitment/i });
 
     expect(allTab).toBeInTheDocument();
     expect(leadershipTab).toBeInTheDocument();
-    expect(engineeringTab).toBeInTheDocument();
+    expect(recruitmentTab).toBeInTheDocument();
 
-    // Check authentic employee cards are rendered
-    expect(screen.getByText('Ananya Mehta')).toBeInTheDocument();
-    expect(screen.getByText('Chief Executive Officer (CEO)')).toBeInTheDocument();
+    // Complete bio text is rendered on cards
+    expect(
+      screen.getByText(/With over 14 years in recruitment, headhunting, talent mapping/i)
+    ).toBeInTheDocument();
 
-    expect(screen.getByText('Anju Balyan')).toBeInTheDocument();
-    expect(screen.getByText('Co-Founder & Associate Executive Director')).toBeInTheDocument();
-
-    expect(screen.getByText('Arjun Verma')).toBeInTheDocument();
+    // Filter interaction: click HR & Recruitment
+    fireEvent.click(recruitmentTab);
+    expect(screen.getByText('Pooja Sharma')).toBeInTheDocument();
     expect(screen.getByText('Meera Iyer')).toBeInTheDocument();
-    expect(screen.getByText('Naziya Husain')).toBeInTheDocument();
-
-    // Filter interaction: click Engineering
-    fireEvent.click(engineeringTab);
-    expect(screen.getByText('Vikramaditya Rao')).toBeInTheDocument();
-    expect(screen.getByText('Devendra Singh')).toBeInTheDocument();
-    expect(screen.queryByText('Chief Executive Officer (CEO)')).toBeNull();
+    expect(screen.queryByText('Naziya Husain')).toBeNull();
 
     // Click back to All Team
     fireEvent.click(allTab);
-    expect(screen.getByText('Ananya Mehta')).toBeInTheDocument();
+    expect(screen.getByText('Naziya Husain')).toBeInTheDocument();
   });
 
   it('opens interactive Team Profile Modal on card click and closes with Escape key', () => {

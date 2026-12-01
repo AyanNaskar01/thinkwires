@@ -4,6 +4,7 @@ import { screen } from '@testing-library/react';
 import { renderWithProviders } from '../test-utils';
 import BlogCard from '../../components/BlogComponents/BlogCard';
 import FeaturedArticle from '../../components/BlogComponents/FeaturedArticle';
+import { resolveArticleImage, sanitizeAndFormatArticleHtml } from '../../utils/blogHelpers';
 
 const emojiRegex = /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
 
@@ -87,5 +88,31 @@ describe('Blog Pipeline - Frontend Components & Display', () => {
 
     // Zero emojis
     expect(emojiRegex.test(container.textContent)).toBe(false);
+  });
+
+  it('resolves broken /storage/blogs/ and missing featured images to valid topic-related blog images', () => {
+    const legacyArticle = {
+      id: 'art_leg_1_blog',
+      featuredImageUrl: '/storage/blogs/missing-file.jpg',
+    };
+    const resolved = resolveArticleImage(legacyArticle);
+    expect(resolved).toMatch(/^https:\/\/images\.unsplash\.com\//);
+    expect(resolved).not.toContain('/storage/blogs/');
+    expect(resolved).not.toContain('/images/gallery/');
+
+    const missingArticle = { id: 'card-1' };
+    expect(resolveArticleImage(missingArticle)).toBe(
+      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80'
+    );
+  });
+
+  it('sanitizes HTML article bodies by removing broken file:/// images and empty spacers while preserving valid images', () => {
+    const rawBody =
+      '<p>&nbsp; &nbsp;</p><p><img src="file:///C:\\Users\\TekisHub\\wps1.jpg"></p><p>Real content</p><p><img src="https://example.com/chart.png" alt="Chart"></p><p><br></p>';
+    const clean = sanitizeAndFormatArticleHtml(rawBody);
+    expect(clean).not.toContain('file:///');
+    expect(clean).not.toContain('&nbsp;');
+    expect(clean).toContain('Real content');
+    expect(clean).toContain('https://example.com/chart.png');
   });
 });

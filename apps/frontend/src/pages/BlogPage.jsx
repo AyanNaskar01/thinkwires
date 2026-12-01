@@ -9,6 +9,11 @@ import BlogHero from '../components/BlogComponents/BlogHero';
 import BlogFilters from '../components/BlogComponents/BlogFilters';
 import { CloseIcon, StarIcon } from '../admin/AdminIcons';
 import API_BASE from '../utils/apiConfig';
+import {
+  resolveArticleImage,
+  sanitizeAndFormatArticleHtml,
+  FALLBACK_BLOG_IMAGES,
+} from '../utils/blogHelpers';
 
 import {
   setSearchQuery,
@@ -76,10 +81,37 @@ const CATEGORY_PARAM_MAP = {
   'case studies': 'Case Studies',
 };
 
-// Helper to parse and render paragraphs & markdown images: ![caption](url)
+// Helper to render HTML or Markdown article content safely without raw code/tags
+const renderInlineFormatting = (text) => {
+  const parts = String(text).split(/(\*\*.*?\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
+    }
+    return part;
+  });
+};
+
 const renderArticleContent = (content) => {
   if (!content) return null;
-  const blocks = String(content).split(/\n\n+/).filter((p) => p.trim() !== '');
+  const raw = String(content).trim();
+  if (!raw) return null;
+
+  // If content contains HTML markup, sanitize and render structured HTML
+  if (/<[a-z][\s\S]*>/i.test(raw)) {
+    const cleanHtml = sanitizeAndFormatArticleHtml(raw);
+    if (!cleanHtml) return null;
+    return (
+      <div
+        className="BlogPage-articleHtml"
+        dangerouslySetInnerHTML={{ __html: cleanHtml }}
+      />
+    );
+  }
+
+  // Otherwise parse Markdown / plain text blocks (including inline images & lists)
+  const normalized = raw.replace(/(!\[[^\]]*\]\([^)]+\))/g, '\n\n$1\n\n');
+  const blocks = normalized.split(/\n\n+/).filter((p) => p.trim() !== '');
 
   return blocks.map((block, idx) => {
     const trimmed = block.trim();
@@ -102,6 +134,7 @@ const renderArticleContent = (content) => {
             alt={alt || 'Blog illustration'}
             style={{
               maxWidth: '100%',
+              height: 'auto',
               borderRadius: '8px',
               boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
               maxHeight: '450px',
@@ -110,7 +143,7 @@ const renderArticleContent = (content) => {
               margin: '0 auto',
             }}
             onError={(e) => {
-              e.target.style.display = 'none';
+              e.target.closest('figure').style.display = 'none';
             }}
           />
           {alt && (
@@ -128,6 +161,44 @@ const renderArticleContent = (content) => {
         </figure>
       );
     }
+
+    if (/^#{1,3}\s+/.test(trimmed)) {
+      const headingText = trimmed.replace(/^#{1,3}\s+/, '');
+      return (
+        <h3
+          key={idx}
+          style={{
+            fontSize: '1.25rem',
+            fontWeight: 700,
+            color: 'var(--color-on-surface)',
+            margin: '1.5rem 0 0.75rem',
+            lineHeight: 1.35,
+          }}
+        >
+          {renderInlineFormatting(headingText)}
+        </h3>
+      );
+    }
+
+    const lines = trimmed.split('\n');
+    if (lines.every((l) => /^[-*]\s+/.test(l.trim()))) {
+      return (
+        <ul
+          key={idx}
+          style={{
+            paddingLeft: '1.25rem',
+            margin: '0 0 1rem',
+            color: 'var(--color-on-surface-variant)',
+            lineHeight: '1.75',
+          }}
+        >
+          {lines.map((l, li) => (
+            <li key={li}>{renderInlineFormatting(l.trim().replace(/^[-*]\s+/, ''))}</li>
+          ))}
+        </ul>
+      );
+    }
+
     return (
       <p
         key={idx}
@@ -138,7 +209,7 @@ const renderArticleContent = (content) => {
           whiteSpace: 'pre-line',
         }}
       >
-        {block}
+        {renderInlineFormatting(trimmed)}
       </p>
     );
   });
@@ -460,15 +531,17 @@ const BlogPage = () => {
             </div>
 
             {/* Featured Image Banner */}
-            {activeArticleModal.featuredImageUrl && (
-              <div style={{ marginBottom: '1.5rem', borderRadius: '12px', overflow: 'hidden' }}>
-                <img
-                  src={activeArticleModal.featuredImageUrl}
-                  alt={activeArticleModal.title}
-                  style={{ width: '100%', maxHeight: '340px', objectFit: 'cover', display: 'block' }}
-                />
-              </div>
-            )}
+            <div style={{ marginBottom: '1.5rem', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#f1f5f9' }}>
+              <img
+                src={resolveArticleImage(activeArticleModal)}
+                alt={activeArticleModal.title}
+                style={{ width: '100%', maxHeight: '340px', objectFit: 'cover', objectPosition: 'center', display: 'block' }}
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = FALLBACK_BLOG_IMAGES[0];
+                }}
+              />
+            </div>
 
             <div className="BlogPage-modalBody">
               {activeArticleModal.body || activeArticleModal.content ? (

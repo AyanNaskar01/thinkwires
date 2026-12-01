@@ -53,11 +53,30 @@ const normalizeArticle = (art, isFeatured = false) => {
   const wordCount = bodyText.split(/\s+/).filter(Boolean).length;
   const readTimeCalc = `${Math.max(2, Math.ceil(wordCount / 150))} min read`;
 
-  const coverImage =
-    art.featuredImageUrl ||
-    art.imageUrl ||
-    art.image ||
-    '/images/about-philosophy.jpg';
+  const FALLBACK_IMAGES = [
+    'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80',
+  ];
+
+  const rawCover = art.featuredImageUrl || art.imageUrl || art.image || '';
+  const isInvalidCover =
+    !rawCover ||
+    rawCover.startsWith('/storage/blogs/') ||
+    rawCover.startsWith('file:///') ||
+    /^[a-zA-Z]:\\/.test(rawCover);
+
+  let hash = 0;
+  for (let i = 0; i < String(cleanId).length; i += 1) {
+    hash = (hash * 31 + String(cleanId).charCodeAt(i)) >>> 0;
+  }
+  const coverImage = isInvalidCover
+    ? FALLBACK_IMAGES[hash % FALLBACK_IMAGES.length]
+    : rawCover;
 
   return {
     id: cleanId,
