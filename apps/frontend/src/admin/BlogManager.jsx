@@ -242,6 +242,20 @@ const STANDARD_CATEGORIES = [
   'General',
 ];
 
+const MAX_SUMMARY_CHARS = 2000;
+const MAX_BODY_LINES = 2000;
+
+const countLines = (text = '') => {
+  if (!text) return 0;
+  return String(text).split(/\r?\n/).length;
+};
+
+const clampToMaxLines = (text = '', maxLines = MAX_BODY_LINES) => {
+  const lines = String(text).split(/\r?\n/);
+  if (lines.length <= maxLines) return text;
+  return lines.slice(0, maxLines).join('\n');
+};
+
 const BlogManager = () => {
   const { showToast, activeRole } = useOutletContext();
   const [articles, setArticles] = useState([]);
@@ -507,6 +521,19 @@ const BlogManager = () => {
     }
   };
 
+  const handleBodyChange = (nextBody) => {
+    const lineCount = countLines(nextBody);
+    if (lineCount > MAX_BODY_LINES) {
+      setFormData((prev) => ({
+        ...prev,
+        body: clampToMaxLines(nextBody, MAX_BODY_LINES),
+      }));
+      showToast?.(`Full Article Content is limited to ${MAX_BODY_LINES.toLocaleString()} lines.`);
+      return;
+    }
+    setFormData((prev) => ({ ...prev, body: nextBody }));
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (
@@ -515,6 +542,10 @@ const BlogManager = () => {
       !formData.body.trim()
     ) {
       setFormError('Please enter article Title, Short Summary, and Full Article Content.');
+      return;
+    }
+    if (countLines(formData.body) > MAX_BODY_LINES) {
+      setFormError(`Full Article Content cannot exceed ${MAX_BODY_LINES.toLocaleString()} lines.`);
       return;
     }
 
@@ -1014,7 +1045,7 @@ const BlogManager = () => {
       {/* Create / Edit Article Modal */}
       {editorOpen && (
         <div className="tw-modal-overlay">
-          <div className="tw-modal" style={{ maxWidth: '680px' }}>
+          <div className="tw-modal" style={{ maxWidth: '760px' }}>
             <div className="tw-modal-header">
               <h2 className="tw-modal-title">
                 {editingArticle ? 'Edit Article' : 'New Article'}
@@ -1737,15 +1768,49 @@ const BlogManager = () => {
 
                 {/* Short Summary */}
                 <div className="tw-form-group">
-                  <label className="tw-form-label">
-                    Short Summary *
-                  </label>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: '0.35rem',
+                    }}
+                  >
+                    <label
+                      htmlFor="blog-summary-input"
+                      className="tw-form-label"
+                      style={{ marginBottom: 0 }}
+                    >
+                      Short Summary *
+                    </label>
+                    <span
+                      data-testid="summary-char-counter"
+                      style={{
+                        fontSize: '0.72rem',
+                        fontWeight: 600,
+                        color:
+                          formData.summary.length >= MAX_SUMMARY_CHARS
+                            ? '#DC2626'
+                            : formData.summary.length >= MAX_SUMMARY_CHARS * 0.9
+                              ? '#D97706'
+                              : '#64748B',
+                      }}
+                    >
+                      {formData.summary.length.toLocaleString()} /{' '}
+                      {MAX_SUMMARY_CHARS.toLocaleString()} characters
+                    </span>
+                  </div>
                   <textarea
+                    id="blog-summary-input"
                     className="tw-form-textarea"
-                    rows="2"
+                    rows="3"
+                    maxLength={MAX_SUMMARY_CHARS}
                     value={formData.summary}
                     onChange={(e) =>
-                      setFormData({ ...formData, summary: e.target.value })
+                      setFormData({
+                        ...formData,
+                        summary: e.target.value.slice(0, MAX_SUMMARY_CHARS),
+                      })
                     }
                     placeholder="A 1-2 sentence overview shown on blog cards and search previews..."
                     required
@@ -1764,7 +1829,11 @@ const BlogManager = () => {
                       gap: '0.5rem',
                     }}
                   >
-                    <label className="tw-form-label" style={{ marginBottom: 0 }}>
+                    <label
+                      htmlFor="blog-body-input"
+                      className="tw-form-label"
+                      style={{ marginBottom: 0 }}
+                    >
                       Full Article Content *
                     </label>
                     <div
@@ -1824,15 +1893,41 @@ const BlogManager = () => {
                     </div>
                   </div>
                   <textarea
+                    id="blog-body-input"
                     className="tw-form-textarea"
-                    rows="8"
+                    rows="14"
+                    style={{ minHeight: '300px' }}
                     value={formData.body}
-                    onChange={(e) =>
-                      setFormData({ ...formData, body: e.target.value })
-                    }
+                    onChange={(e) => handleBodyChange(e.target.value)}
                     placeholder="Enter full article text, paragraphs, and analysis. Click 'Insert Image from Computer' above to add visuals anywhere."
                     required
                   ></textarea>
+                  <div
+                    data-testid="body-line-counter"
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginTop: '0.35rem',
+                      fontSize: '0.72rem',
+                      color:
+                        countLines(formData.body) >= MAX_BODY_LINES
+                          ? '#DC2626'
+                          : countLines(formData.body) >= MAX_BODY_LINES * 0.9
+                            ? '#D97706'
+                            : '#64748B',
+                      fontWeight: 500,
+                    }}
+                  >
+                    <span>
+                      Supports up to {MAX_BODY_LINES.toLocaleString()} lines of article content.
+                    </span>
+                    <span>
+                      {countLines(formData.body).toLocaleString()} /{' '}
+                      {MAX_BODY_LINES.toLocaleString()} lines ·{' '}
+                      {formData.body.length.toLocaleString()} characters
+                    </span>
+                  </div>
                 </div>
 
                 {/* Status & Tags */}
