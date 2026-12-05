@@ -61,6 +61,8 @@ export const getAllowedOrigins = () => {
   ];
 
   const defaultProductionOrigins = [
+    'https://thinkwires.com',
+    'https://www.thinkwires.com',
     'https://thinkwires.vercel.app',
     'https://thinkwires.pages.dev',
     ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),

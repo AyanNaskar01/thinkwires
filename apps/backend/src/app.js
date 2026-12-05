@@ -18,6 +18,7 @@ import articlesRoutes from './routes/articles.route.js';
 import industriesRoutes from './routes/industries.route.js';
 import servicesRoutes from './routes/services.route.js';
 import { downloadResume, downloadAvatar } from './controllers/candidatePortal.controller.js';
+import { downloadCmsMedia } from './controllers/admin.controller.js';
 import { isAllowedOrigin } from './middlewares/csrf.middleware.js';
 import sanitizeInputs from './middlewares/sanitize.middleware.js';
 import { isAuthorizedDiagnosticRequest } from './middlewares/auth.middleware.js';
@@ -124,8 +125,9 @@ const uploadsDir = process.env.VERCEL
   : path.resolve(process.cwd(), 'uploads');
 const avatarsDir = path.resolve(uploadsDir, 'avatars');
 const resumesDir = path.resolve(uploadsDir, 'resumes');
+const cmsDir = path.resolve(uploadsDir, 'cms');
 
-[uploadsDir, avatarsDir, resumesDir].forEach((dir) => {
+[uploadsDir, avatarsDir, resumesDir, cmsDir].forEach((dir) => {
   if (!fs.existsSync(dir)) {
     try {
       fs.mkdirSync(dir, { recursive: true });
@@ -135,9 +137,11 @@ const resumesDir = path.resolve(uploadsDir, 'resumes');
   }
 });
 
-// Issue #178: Public static access is restricted strictly to avatar images. Resumes require authentication.
+// Issue #178: Public static access is restricted strictly to avatar and CMS media images. Resumes require authentication.
 app.get('/uploads/avatars/:filename', downloadAvatar);
 app.use('/uploads/avatars', express.static(avatarsDir));
+app.get('/uploads/cms/:filename', downloadCmsMedia);
+app.use('/uploads/cms', express.static(cmsDir));
 app.get('/uploads/resumes/:filename', downloadResume);
 
 // Standard SRE Liveness (/healthz) and Readiness (/ready) probes (DEP-05)
@@ -243,7 +247,18 @@ app.use((req, res) => {
 // Global central error handler for API (SEC-EXP-04: production information leakage defense)
 app.use((err, req, res, next) => {
   const isProduction = process.env.NODE_ENV === 'production';
-  const statusCode = err.status || err.statusCode || 500;
+  const isPayloadTooLarge =
+    err.type === 'entity.too.large' ||
+    err.status === 413 ||
+    err.statusCode === 413 ||
+    err.code === 'LIMIT_FILE_SIZE';
+  const isMalformedJson = err.type === 'entity.parse.failed';
+
+  const statusCode = isPayloadTooLarge
+    ? 413
+    : isMalformedJson
+      ? 400
+      : err.status || err.statusCode || 500;
 
   console.error(`[Unhandled API Error ${statusCode}]:`, err);
   if (res.headersSent) {
@@ -251,7 +266,14 @@ app.use((err, req, res, next) => {
   }
 
   let userFacingMessage = err.message || 'Internal Server Error';
-  if (isProduction && statusCode >= 500) {
+  if (isPayloadTooLarge) {
+    userFacingMessage =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? 'Uploaded file exceeds the maximum allowed size limit (5 MB).'
+        : 'Request payload exceeds the 1 MB limit. Upload images separately via the image uploader instead of embedding Base64 data.';
+  } else if (isMalformedJson) {
+    userFacingMessage = 'Invalid JSON request payload.';
+  } else if (isProduction && statusCode >= 500) {
     userFacingMessage =
       'An unexpected server error occurred. Please contact Thinkwires support.';
   }

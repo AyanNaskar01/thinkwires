@@ -1,9 +1,11 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { loadSeedJson } from '../utils/seedLoader.js';
 import { parsePagination, parseCursorPagination, buildCursorQuery, encodeCursor } from '../utils/pagination.util.js';
 import mongoose from 'mongoose';
+import { storageService } from '../utils/storage.adapter.js';
 
 import Employee from '../models/employee.mongo.model.js';
 import Candidate from '../models/candidate.mongo.model.js';
@@ -3791,7 +3793,7 @@ export const createCmsArticle = async (req, res) => {
       article: newArt,
     });
   } catch (err) {
-    res.status(400).json({ success: false, error: err.message });
+    res.status(err.statusCode || 400).json({ success: false, error: err.message });
   }
 };
 
@@ -3816,8 +3818,122 @@ export const updateCmsArticle = async (req, res) => {
       article: updated,
     });
   } catch (err) {
-    const statusCode = err.message === 'Article not found.' ? 404 : 400;
+    const statusCode =
+      err.message === 'Article not found.' ? 404 : err.statusCode || 400;
     res.status(statusCode).json({ success: false, error: err.message });
+  }
+};
+
+export const uploadCmsImage = async (req, res) => {
+  try {
+    if (!req.file || !req.file.buffer) {
+      return res.status(400).json({
+        success: false,
+        error: 'Please select an image file (PNG, JPG, WebP, SVG) to upload.',
+      });
+    }
+
+    const rawKind = String(req.body?.kind || req.query?.kind || 'cover')
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, '');
+    const kind = ['cover', 'author', 'inline', 'media'].includes(rawKind)
+      ? rawKind
+      : 'cover';
+
+    const verifiedMime = req.file.securityAudit?.verifiedMime || req.file.mimetype || 'image/webp';
+    const mimeToExt = {
+      'image/webp': '.webp',
+      'image/jpeg': '.jpg',
+      'image/png': '.png',
+      'image/svg+xml': '.svg',
+    };
+    const ext =
+      mimeToExt[verifiedMime] ||
+      path.extname(req.file.originalname || '').toLowerCase() ||
+      '.webp';
+    const uniqueSuffix = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
+    const filename = `cms-${kind}-${uniqueSuffix}${ext}`;
+
+    const storedUrl = await storageService.saveFile(
+      req.file.buffer,
+      filename,
+      verifiedMime,
+      'cms'
+    );
+
+    await logActivity(
+      'Uploaded CMS Image',
+      'CMS',
+      filename,
+      `Uploaded optimized ${kind} image (${Math.max(1, Math.round(req.file.buffer.length / 1024))} KB).`,
+      req.user,
+      '#3478D4'
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: 'Image uploaded successfully.',
+      url: storedUrl,
+      fileName: filename,
+      mimeType: verifiedMime,
+      sizeBytes: req.file.buffer.length,
+    });
+  } catch (err) {
+    console.error('[CMS Image Upload Error]:', err);
+    return res.status(500).json({
+      success: false,
+      error: 'Failed to store uploaded image. Please try again.',
+    });
+  }
+};
+
+export const downloadCmsMedia = async (req, res, next) => {
+  try {
+    const safeFilename = storageService.sanitizeFilename(req.params.filename);
+    const ext = path.extname(safeFilename).toLowerCase();
+    const allowedExts = ['.jpg', '.jpeg', '.png', '.webp', '.svg'];
+
+    if (!allowedExts.includes(ext)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid CMS media image format.',
+      });
+    }
+
+    const mimeMap = {
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.png': 'image/png',
+      '.webp': 'image/webp',
+      '.svg': 'image/svg+xml',
+    };
+
+    if (storageService.driver === 's3' && storageService.s3Client) {
+      try {
+        const stream = await storageService.getFileStream(safeFilename, 'cms');
+        res.setHeader('Content-Type', mimeMap[ext] || 'image/webp');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        if (typeof stream.pipe === 'function') {
+          return stream.pipe(res);
+        }
+        const bytes = await stream.transformToByteArray();
+        return res.send(Buffer.from(bytes));
+      } catch (s3Err) {
+        if (s3Err.name === 'NoSuchKey' || s3Err.$metadata?.httpStatusCode === 404) {
+          return next();
+        }
+        throw s3Err;
+      }
+    }
+
+    return next();
+  } catch (err) {
+    console.error('CMS media download error:', err);
+    return res.status(500).json({
+      success: false,
+      error: 'Failed to retrieve CMS image.',
+    });
   }
 };
 

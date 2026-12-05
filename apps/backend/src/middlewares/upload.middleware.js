@@ -952,3 +952,158 @@ export const avatarUpload = multer({
   fileFilter: avatarFileFilter,
 });
 
+// CMS Blog & Media image upload setup (memory storage -> StorageService: Supabase / S3 / local)
+const cmsImageFileFilter = (req, file, cb) => {
+  const allowed = ['.jpg', '.jpeg', '.png', '.webp', '.svg'];
+  const ext = path.extname(file.originalname || '').toLowerCase();
+  if (!allowed.includes(ext)) {
+    return cb(
+      new Error(
+        'Unsupported image format. Only JPG, JPEG, PNG, WebP, and SVG images are permitted.'
+      ),
+      false
+    );
+  }
+
+  const lowerName = (file.originalname || '').toLowerCase();
+  const dangerousPatterns = [
+    '.html',
+    '.htm',
+    '.js',
+    '.exe',
+    '.sh',
+    '.php',
+    '.bat',
+    '.py',
+  ];
+  if (dangerousPatterns.some((pattern) => lowerName.includes(pattern))) {
+    return cb(new Error('Potentially unsafe file format detected.'), false);
+  }
+
+  const extensionMimeMap = {
+    '.jpg': ['image/jpeg', 'image/jpg'],
+    '.jpeg': ['image/jpeg', 'image/jpg'],
+    '.png': ['image/png'],
+    '.webp': ['image/webp'],
+    '.svg': ['image/svg+xml'],
+  };
+
+  const validMimes = extensionMimeMap[ext] || [];
+  if (validMimes.includes(file.mimetype)) {
+    cb(null, true);
+  } else {
+    cb(
+      new Error(
+        'Invalid file content. Uploaded file MIME type does not match the permitted image format.'
+      ),
+      false
+    );
+  }
+};
+
+export const cmsImageUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB max per compressed/uploaded CMS image
+  },
+  fileFilter: cmsImageFileFilter,
+});
+
+export const cmsImageUploadMiddleware = (req, res, next) => {
+  cmsImageUpload.single('image')(req, res, (err) => {
+    if (!err) return next();
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({
+        success: false,
+        error:
+          'Image file exceeds the 5 MB upload limit. Please compress or resize the image before uploading.',
+        code: 'LIMIT_FILE_SIZE',
+      });
+    }
+    return res.status(400).json({
+      success: false,
+      error: err.message || 'Invalid image upload request.',
+    });
+  });
+};
+
+export const validateUploadedCmsImage = async (req, res, next) => {
+  if (!req.file) {
+    return res.status(400).json({
+      success: false,
+      error: 'Please select an image file (PNG, JPG, WebP, SVG) to upload.',
+    });
+  }
+
+  const originalname = req.file.originalname || '';
+  const ext = path.extname(originalname).toLowerCase();
+  const buffer = req.file.buffer;
+
+  if (!buffer || buffer.length === 0) {
+    return res.status(400).json({
+      success: false,
+      error: 'Uploaded image is empty or could not be read.',
+      code: 'ERR_EMPTY_FILE',
+    });
+  }
+
+  try {
+    if (ext === '.svg') {
+      const svgText = buffer.toString('utf8');
+      if (!/<svg\b/i.test(svgText)) {
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid SVG image: missing <svg> root element.',
+          code: 'ERR_INVALID_SVG',
+        });
+      }
+      if (
+        /<script\b|<foreignObject\b|\son\w+\s*=|javascript:/i.test(svgText)
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: 'Security Alert: SVG contains active script or unsafe attributes.',
+          code: 'ERR_UNSAFE_SVG',
+        });
+      }
+      req.file.securityAudit = {
+        signatureVerified: true,
+        scannedAt: new Date().toISOString(),
+        verifiedMime: 'image/svg+xml',
+      };
+      return next();
+    }
+
+    const sigCheck = validateFileSignature(buffer, ext);
+    if (!sigCheck.valid) {
+      return res.status(400).json({
+        success: false,
+        error: sigCheck.error,
+        code: sigCheck.code,
+      });
+    }
+
+    const malwareCheck = scanBufferForMalware(buffer, originalname);
+    if (!malwareCheck.clean) {
+      return res.status(400).json({
+        success: false,
+        error: `Security Alert: ${malwareCheck.reason}`,
+        code: malwareCheck.code,
+      });
+    }
+
+    req.file.securityAudit = {
+      signatureVerified: true,
+      scannedAt: new Date().toISOString(),
+      verifiedMime: sigCheck.mime,
+    };
+    return next();
+  } catch (err) {
+    console.error('[UploadValidation] Error validating CMS image:', err);
+    return res.status(500).json({
+      success: false,
+      error: 'An unexpected error occurred while validating the uploaded image.',
+    });
+  }
+};
+

@@ -39,6 +39,7 @@ import {
   updateCmsArticle,
   togglePublishCmsArticle,
   deleteCmsArticle,
+  uploadCmsImage,
   getCmsMedia,
   createCmsMedia,
   deleteCmsMedia,
@@ -71,6 +72,10 @@ import {
   getCsrfTokenHandler,
 } from '../middlewares/csrf.middleware.js';
 import { adminLoginRateLimiter } from '../middlewares/rateLimiter.middleware.js';
+import {
+  cmsImageUploadMiddleware,
+  validateUploadedCmsImage,
+} from '../middlewares/upload.middleware.js';
 
 const router = express.Router();
 
@@ -157,6 +162,13 @@ router.post('/cms/articles', cmsGuard, createCmsArticle);
 router.put('/cms/articles/:id', cmsGuard, updateCmsArticle);
 router.patch('/cms/articles/:id/publish', cmsGuard, togglePublishCmsArticle);
 router.delete('/cms/articles/:id', cmsGuard, deleteCmsArticle);
+router.post(
+  '/cms/upload',
+  cmsGuard,
+  cmsImageUploadMiddleware,
+  validateUploadedCmsImage,
+  uploadCmsImage
+);
 
 router.get('/cms/media', cmsGuard, getCmsMedia);
 router.post('/cms/media', cmsGuard, createCmsMedia);

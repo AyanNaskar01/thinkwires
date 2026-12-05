@@ -17,15 +17,42 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 export class StorageService {
   constructor(options = {}) {
     const configuredBucket =
-      options.bucket || process.env.S3_BUCKET || process.env.R2_BUCKET || '';
+      options.bucket ||
+      process.env.S3_BUCKET ||
+      process.env.R2_BUCKET ||
+      process.env.SUPABASE_STORAGE_BUCKET ||
+      '';
+    this.supabaseUrl = (
+      options.supabaseUrl ||
+      process.env.SUPABASE_URL ||
+      ''
+    ).replace(/\/+$/, '');
+    this.supabaseServiceKey =
+      options.supabaseServiceKey ||
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.SUPABASE_KEY ||
+      '';
+    const hasSupabase = Boolean(this.supabaseUrl && this.supabaseServiceKey);
+
     this.driver =
       options.driver ||
       process.env.STORAGE_DRIVER ||
-      (configuredBucket ? 's3' : 'local');
+      (configuredBucket ? 's3' : hasSupabase ? 'supabase' : 'local');
 
     this.bucket = configuredBucket || 'thinkwires-storage';
     this.region = options.region || process.env.S3_REGION || process.env.R2_REGION || 'auto';
-    this.cdnDomain = options.cdnDomain || process.env.CDN_DOMAIN || process.env.R2_PUBLIC_DOMAIN || '';
+    this.cdnDomain = (
+      options.cdnDomain ||
+      process.env.CDN_DOMAIN ||
+      process.env.R2_PUBLIC_DOMAIN ||
+      ''
+    ).replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    this.publicBaseUrl = (
+      options.publicBaseUrl ||
+      process.env.S3_PUBLIC_URL ||
+      process.env.SUPABASE_PUBLIC_URL ||
+      ''
+    ).replace(/\/+$/, '');
 
     this.localBaseDir =
       options.localBaseDir ||
@@ -43,8 +70,14 @@ export class StorageService {
         clientConfig.endpoint = endpoint;
         clientConfig.forcePathStyle = true;
       }
-      const accessKeyId = process.env.AWS_ACCESS_KEY_ID || process.env.R2_ACCESS_KEY_ID;
-      const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY || process.env.R2_SECRET_ACCESS_KEY;
+      const accessKeyId =
+        process.env.AWS_ACCESS_KEY_ID ||
+        process.env.R2_ACCESS_KEY_ID ||
+        process.env.S3_ACCESS_KEY_ID;
+      const secretAccessKey =
+        process.env.AWS_SECRET_ACCESS_KEY ||
+        process.env.R2_SECRET_ACCESS_KEY ||
+        process.env.S3_SECRET_ACCESS_KEY;
       if (accessKeyId && secretAccessKey) {
         clientConfig.credentials = {
           accessKeyId,
@@ -101,6 +134,37 @@ export class StorageService {
       ? await fs.promises.readFile(fileBuffer)
       : Buffer.from(fileBuffer);
 
+    if (this.driver === 'supabase' && this.supabaseUrl && this.supabaseServiceKey) {
+      const key = `${folder}/${safeName}`;
+      const uploadUrl = `${this.supabaseUrl}/storage/v1/object/${encodeURIComponent(this.bucket)}/${key}`;
+      const response = await fetch(uploadUrl, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${this.supabaseServiceKey}`,
+          apikey: this.supabaseServiceKey,
+          'Content-Type': mimeType,
+          'x-upsert': 'true',
+          'Cache-Control': '31536000',
+        },
+        body: buffer,
+      });
+
+      if (!response.ok) {
+        const errText = await response.text().catch(() => '');
+        throw new Error(
+          `Supabase Storage upload failed (${response.status}): ${errText || response.statusText}`
+        );
+      }
+
+      if (this.cdnDomain) {
+        return `https://${this.cdnDomain}/${key}`;
+      }
+      if (this.publicBaseUrl) {
+        return `${this.publicBaseUrl}/${key}`;
+      }
+      return `${this.supabaseUrl}/storage/v1/object/public/${encodeURIComponent(this.bucket)}/${key}`;
+    }
+
     if (this.driver === 's3' && this.s3Client) {
       const key = `${folder}/${safeName}`;
       try {
@@ -128,12 +192,15 @@ export class StorageService {
       if (this.cdnDomain) {
         return `https://${this.cdnDomain}/${key}`;
       }
+      if (this.publicBaseUrl) {
+        return `${this.publicBaseUrl}/${key}`;
+      }
       return `/uploads/${folder}/${safeName}`;
     }
 
     // Default: Local persistent or /tmp directory
     const filePath = this.resolveLocalPath(folder, safeName);
-    await fs.promises.writeFile(filePath, fileBuffer);
+    await fs.promises.writeFile(filePath, buffer);
     return `/uploads/${folder}/${safeName}`;
   }
 
@@ -191,6 +258,19 @@ export class StorageService {
   async deleteFile(filename, folder = 'resumes') {
     const safeName = this.sanitizeFilename(filename);
 
+    if (this.driver === 'supabase' && this.supabaseUrl && this.supabaseServiceKey) {
+      const key = `${folder}/${safeName}`;
+      const deleteUrl = `${this.supabaseUrl}/storage/v1/object/${encodeURIComponent(this.bucket)}/${key}`;
+      const response = await fetch(deleteUrl, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${this.supabaseServiceKey}`,
+          apikey: this.supabaseServiceKey,
+        },
+      });
+      return response.ok;
+    }
+
     if (this.driver === 's3' && this.s3Client) {
       const key = `${folder}/${safeName}`;
       await this.s3Client.send(
@@ -215,8 +295,14 @@ export class StorageService {
    */
   getFileUrl(filename, folder = 'resumes') {
     const safeName = this.sanitizeFilename(filename);
+    if (this.driver === 'supabase' && this.supabaseUrl) {
+      if (this.cdnDomain) return `https://${this.cdnDomain}/${folder}/${safeName}`;
+      if (this.publicBaseUrl) return `${this.publicBaseUrl}/${folder}/${safeName}`;
+      return `${this.supabaseUrl}/storage/v1/object/public/${encodeURIComponent(this.bucket)}/${folder}/${safeName}`;
+    }
     if (this.driver === 's3') {
       if (this.cdnDomain) return `https://${this.cdnDomain}/${folder}/${safeName}`;
+      if (this.publicBaseUrl) return `${this.publicBaseUrl}/${folder}/${safeName}`;
       return `https://${this.bucket}.s3.${this.region}.amazonaws.com/${folder}/${safeName}`;
     }
     return `/uploads/${folder}/${safeName}`;

@@ -373,11 +373,85 @@ export const getCmsArticles = async ({
   return { items, total };
 };
 
+const BASE64_IMAGE_DATA_URI_RE = /data:image\/[a-z0-9.+-]+;base64,/i;
+const MAX_ARTICLE_BODY_BYTES = 500 * 1024; // 500 KB max article HTML/Markdown text
+
+export const assertNoInlineBase64Images = (data = {}) => {
+  const coverUrl = String(data.featuredImageUrl || data.imageUrl || '').trim();
+  if (BASE64_IMAGE_DATA_URI_RE.test(coverUrl) || /^data:image\//i.test(coverUrl)) {
+    const err = new Error(
+      'Cover image must be uploaded via the image upload endpoint or provided as a URL. Base64 image data is not allowed in the article payload.'
+    );
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const authorObj = typeof data.author === 'object' && data.author !== null ? data.author : {};
+  const avatarUrl = String(
+    authorObj.avatar || authorObj.imageUrl || data.authorAvatar || ''
+  ).trim();
+  if (BASE64_IMAGE_DATA_URI_RE.test(avatarUrl) || /^data:image\//i.test(avatarUrl)) {
+    const err = new Error(
+      'Author photo must be uploaded via the image upload endpoint or provided as a URL. Base64 image data is not allowed in the article payload.'
+    );
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const bodyText = String(data.body || data.content || '');
+  if (BASE64_IMAGE_DATA_URI_RE.test(bodyText)) {
+    const err = new Error(
+      'Inline Base64 images are not allowed in article content. Please upload images using the image uploader so they are stored as URLs.'
+    );
+    err.statusCode = 400;
+    throw err;
+  }
+
+  if (Buffer.byteLength(bodyText, 'utf8') > MAX_ARTICLE_BODY_BYTES) {
+    const err = new Error(
+      'Article content exceeds the 500 KB text size limit. Please shorten the content or reference external media via URLs.'
+    );
+    err.statusCode = 413;
+    throw err;
+  }
+};
+
+export const normalizeArticleBody = (rawBody) => {
+  if (!rawBody) return '';
+  let content = String(rawBody).trim();
+  if (!content) return '';
+
+  if (/<[a-z][\s\S]*>/i.test(content)) {
+    content = content
+      .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+      .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
+      .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '')
+      .replace(/\son\w+\s*=\s*(['"]).*?\1/gi, '')
+      .replace(/javascript:/gi, '')
+      .replace(
+        /<img[^>]*\ssrc\s*=\s*(['"])(?:file:\/\/\/|[a-zA-Z]:\\)[^'"]*\1[^>]*>/gi,
+        ''
+      )
+      .replace(
+        /<p[^>]*>(?:\s|&nbsp;|<br\s*\/?>|<strong[^>]*>(?:\s|&nbsp;|<br\s*\/?>)*<\/strong>)*<\/p>/gi,
+        ''
+      )
+      .replace(/(<br\s*\/?>\s*){3,}/gi, '<br />')
+      .trim();
+  } else {
+    content = content.replace(/\n{4,}/g, '\n\n\n').trim();
+  }
+
+  return content;
+};
+
 /**
  * Create a new article.
  * Saves to both in-memory store and MongoDB if active.
  */
 export const createArticle = async (data, user = null) => {
+  assertNoInlineBase64Images(data);
+
   const {
     title,
     slug,
@@ -397,6 +471,11 @@ export const createArticle = async (data, user = null) => {
 
   if (!title || !summary || !body) {
     throw new Error('Article title, short summary, and full content are required.');
+  }
+
+  const normalizedBody = normalizeArticleBody(body);
+  if (!normalizedBody) {
+    throw new Error('Article content cannot be empty.');
   }
 
   const cleanSlug = (slug || title)
@@ -454,7 +533,7 @@ export const createArticle = async (data, user = null) => {
     }
   }
 
-  const wordCount = body.split(/\s+/).filter(Boolean).length;
+  const wordCount = normalizedBody.split(/\s+/).filter(Boolean).length;
   const calculatedReadTime =
     readTime || `${Math.max(2, Math.ceil(wordCount / 150))} min read`;
 
@@ -467,7 +546,7 @@ export const createArticle = async (data, user = null) => {
     slug: cleanSlug,
     summary: summary.trim(),
     excerpt: summary.trim(),
-    body: body.trim(),
+    body: normalizedBody,
     author: {
       name: resolvedName,
       role: resolvedRole,
@@ -509,6 +588,14 @@ export const createArticle = async (data, user = null) => {
  * Update an existing article.
  */
 export const updateArticle = async (idOrSlug, updates) => {
+  assertNoInlineBase64Images(updates);
+  if (updates.body !== undefined) {
+    updates.body = normalizeArticleBody(updates.body);
+  }
+  if (updates.content !== undefined) {
+    updates.content = normalizeArticleBody(updates.content);
+  }
+
   const idx = inMemoryArticles.findIndex(
     (a) =>
       a.id === idOrSlug ||
