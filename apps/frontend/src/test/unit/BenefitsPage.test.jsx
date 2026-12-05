@@ -1,41 +1,85 @@
 import React from 'react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
 import { renderWithProviders } from '../test-utils';
 import BenefitsPage from '../../pages/BenefitsPage';
+import { EMPLOYEE_BENEFITS } from '../../data/teamData';
 
-describe('BenefitsPage Component', () => {
-  it('renders single-page Hero and interactive expanding cards for all 7 Benefits', () => {
-    const { container } = renderWithProviders(<BenefitsPage />);
+describe('BenefitsPage Component (Brand-Aligned Interactive Showcase)', () => {
+  beforeEach(() => {
+    window.scrollTo = () => {};
+    Element.prototype.scrollIntoView = () => {};
+  });
 
-    // Hero
+  it('renders original Hero heading, eyebrow, description, CTAs, and 7 interactive preview indicators', () => {
+    renderWithProviders(<BenefitsPage />);
+
+    expect(screen.getByText(/LIFE AT THINKWIRES • BENEFITS/i)).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 1, name: /Benefits Working with Thinkwires/i })
+      screen.getByRole('heading', {
+        level: 1,
+        name: /Benefits Working with ThinkWires/i,
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/We believe great careers thrive on financial stability/i)
     ).toBeInTheDocument();
 
-    // 7 Benefits
-    expect(screen.getByText('Reliable & Timely Compensation')).toBeInTheDocument();
-    expect(screen.getByText('Work-Life Harmony')).toBeInTheDocument();
-    expect(screen.getByText('Learning & Professional Growth')).toBeInTheDocument();
-    expect(screen.getByText('Statutory & Employee Benefits')).toBeInTheDocument();
-    expect(screen.getByText('Career Opportunities & Flexibility')).toBeInTheDocument();
-    expect(screen.getByText('Career Guidance & Development')).toBeInTheDocument();
-    expect(screen.getByText('Global Career Exposure')).toBeInTheDocument();
+    const jobsBtn = screen.getByRole('link', { name: /Explore Open Positions/i });
+    expect(jobsBtn).toHaveAttribute('href', '/jobs');
 
-    // Interactive expand deck
-    const cards = container.querySelectorAll('.TW-ExpandDeck-card');
-    expect(cards.length).toBe(7);
+    const lifeBtn = screen.getByRole('link', { name: /Life at Thinkwires/i });
+    expect(lifeBtn).toHaveAttribute('href', '/life-at-thinkwires');
 
-    // Click first card to expand it
-    fireEvent.click(cards[0]);
-    expect(cards[0]).toHaveClass('is-expanded');
-
-    // Extra sections removed for single-page content
+    // Clicking a numbered benefit indicator in the hero activates that benefit in the showcase below
+    const heroMarker04 = screen.getByRole('button', { name: /04 Social Security/i });
+    fireEvent.click(heroMarker04);
+    expect(heroMarker04).toHaveAttribute('aria-pressed', 'true');
     expect(
-      screen.queryByRole('heading', { name: /How Thinkwires Creates an Employee-Centric Culture/i })
-    ).toBeNull();
-    expect(
-      screen.queryByRole('heading', { name: /Employee Testimonials/i })
-    ).toBeNull();
+      screen.getByRole('heading', { level: 2, name: /Statutory & Employee Benefits/i })
+    ).toBeInTheDocument();
+  });
+
+  it('displays 01..07 interactive navigation and transitions smoothly across all 7 verbatim benefits', () => {
+    renderWithProviders(<BenefitsPage />);
+
+    // Verify all 7 numbered benefits exist in the interactive navigation
+    EMPLOYEE_BENEFITS.forEach((benefit, idx) => {
+      const code = String(idx + 1).padStart(2, '0');
+      expect(
+        screen.getByRole('tab', { name: new RegExp(`${code}.*${benefit.title}`, 'i') })
+      ).toBeInTheDocument();
+    });
+
+    // Click each of the 7 tabs and verify dynamic panel content matches verbatim source
+    EMPLOYEE_BENEFITS.forEach((benefit, idx) => {
+      const code = String(idx + 1).padStart(2, '0');
+      const tab = screen.getByRole('tab', {
+        name: new RegExp(`${code}.*${benefit.title}`, 'i'),
+      });
+      fireEvent.click(tab);
+
+      expect(tab).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByRole('heading', { level: 2, name: benefit.title })).toBeInTheDocument();
+      expect(screen.getByText(benefit.description)).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /Explore Roles/i })).toBeNull();
+    });
+
+    // Previous / Next stepper navigation works cleanly
+    const nextBtn = screen.getByRole('button', { name: /Next benefit/i });
+    fireEvent.click(nextBtn);
+    expect(screen.getByRole('heading', { level: 2, name: EMPLOYEE_BENEFITS[0].title })).toBeInTheDocument();
+    const prevBtn = screen.getByRole('button', { name: /Previous benefit/i });
+    fireEvent.click(prevBtn);
+    expect(screen.getByRole('heading', { level: 2, name: EMPLOYEE_BENEFITS[6].title })).toBeInTheDocument();
+
+    // Statutory tab checks all 5 statutory details
+    const statTab = screen.getByRole('tab', { name: /04.*Statutory & Employee Benefits/i });
+    fireEvent.click(statTab);
+    expect(screen.getByText('ESIC')).toBeInTheDocument();
+    expect(screen.getByText('Insurance coverage')).toBeInTheDocument();
+    expect(screen.getByText('Employees’ Compensation')).toBeInTheDocument();
+    expect(screen.getByText('Provident Fund (EPF)')).toBeInTheDocument();
+    expect(screen.getByText('Employee Pension Scheme (EPS)')).toBeInTheDocument();
   });
 });
