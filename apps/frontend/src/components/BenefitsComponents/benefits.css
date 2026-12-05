@@ -1,0 +1,899 @@
+/* ==========================================================================
+   THINKWIRES BENEFITS — Brand-Aligned Interactive Showcase
+   Strictly aligns with ThinkWires light surfaces, #1551d1 blue, #0b132b navy,
+   and Plus Jakarta Sans typography.
+   ========================================================================== */
+
+.TW-Benefits-brandPage {
+  overflow-x: clip;
+}
+
+/* ==========================================================================
+   1. TYPOGRAPHY-LED EDITORIAL BRAND HERO + 7-BENEFIT PREVIEW STRIP
+   ========================================================================== */
+@keyframes twHeroFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(12px, -14px, 0) scale(1.04);
+  }
+}
+
+@keyframes twHeroPulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(21, 81, 209, 0.28);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(21, 81, 209, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(21, 81, 209, 0);
+  }
+}
+
+.TW-BenHero-section {
+  padding: clamp(3rem, 6vw, 5.25rem) 0 clamp(2.75rem, 5vw, 4.25rem);
+  background: linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%);
+  border-bottom: 1px solid #e2e8f0;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.TW-BenHero-bgGrid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(21, 81, 209, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 81, 209, 0.04) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 90%);
+  pointer-events: none;
+}
+
+.TW-BenHero-radialGlow {
+  position: absolute;
+  top: -120px;
+  right: -80px;
+  width: 580px;
+  height: 580px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(21, 81, 209, 0.075) 0%,
+    rgba(37, 99, 235, 0.03) 45%,
+    transparent 72%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.TW-BenHero-floatBlur {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(56px);
+  pointer-events: none;
+  z-index: 0;
+  animation: twHeroFloatSlow 11s ease-in-out infinite;
+}
+
+.TW-BenHero-floatBlur--a {
+  width: 320px;
+  height: 320px;
+  top: 12%;
+  right: 12%;
+  background: rgba(59, 130, 246, 0.075);
+}
+
+.TW-BenHero-floatBlur--b {
+  width: 260px;
+  height: 260px;
+  bottom: 14%;
+  left: -4%;
+  background: rgba(21, 81, 209, 0.055);
+  animation-delay: -5.5s;
+}
+
+.TW-BenHero-geoAccent {
+  position: absolute;
+  top: 2rem;
+  right: 5%;
+  width: clamp(160px, 20vw, 250px);
+  height: auto;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.TW-BenHero-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.TW-BenHero-topBlock {
+  max-width: 960px;
+}
+
+.TW-BenHero-title {
+  font-size: clamp(2.55rem, 6vw, 4.85rem);
+  font-weight: 850;
+  color: #0b132b;
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+  margin: 0 0 1.5rem;
+}
+
+.TW-BenHero-line {
+  display: block;
+}
+
+.TW-BenHero-wordClip {
+  display: inline-block;
+  vertical-align: bottom;
+}
+
+.TW-BenHero-word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.TW-BenHero-brandReveal {
+  background-image: linear-gradient(120deg, #0037b0 0%, #1551d1 48%, #2563eb 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.TW-BenHero-subtitle {
+  font-size: clamp(1.02rem, 1.25vw, 1.18rem);
+  color: #475569;
+  line-height: 1.72;
+  max-width: 58ch;
+  margin: 0 0 2.25rem;
+}
+
+.TW-BenHero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.TW-BenHero-ctaBtn {
+  will-change: transform, box-shadow;
+}
+
+.TW-BenHero-ctaArrow {
+  display: inline-flex;
+  align-items: center;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.TW-BenHero-ctaBtn:hover .TW-BenHero-ctaArrow {
+  transform: translateX(4px);
+}
+
+/* Horizontal Seven-Benefit Connected Visual Preview */
+.TW-BenHero-stripWrap {
+  margin-top: clamp(2.75rem, 5vw, 4.25rem);
+  padding: 1.65rem 1.75rem 1.45rem;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #dbe4f3;
+  border-radius: 16px;
+}
+
+.TW-BenHero-stripRail {
+  position: relative;
+}
+
+.TW-BenHero-traceBase {
+  position: absolute;
+  left: calc(100% / 14);
+  right: calc(100% / 14);
+  top: 47px;
+  height: 2px;
+  background: #dbe4f3;
+  z-index: 1;
+}
+
+.TW-BenHero-traceFill {
+  height: 100%;
+  background: #1551d1;
+}
+
+.TW-BenHero-markersRow {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.TW-BenHero-markerBtn {
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  cursor: pointer;
+  color: #475569;
+  transition: color 0.2s ease;
+}
+
+.TW-BenHero-markerBtn:hover {
+  color: #0b132b;
+}
+
+.TW-BenHero-markerBtn.is-active {
+  color: #0b132b;
+}
+
+.TW-BenHero-markerTop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 28px;
+}
+
+.TW-BenHero-markerNum {
+  font-size: 0.78rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  transition: color 0.2s ease;
+}
+
+.TW-BenHero-markerBtn.is-active .TW-BenHero-markerNum,
+.TW-BenHero-markerBtn:hover .TW-BenHero-markerNum {
+  color: #1551d1;
+}
+
+.TW-BenHero-markerIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #f1f5fe;
+  border: 1px solid #dbe4f3;
+  color: #1551d1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.TW-BenHero-markerBtn.is-active .TW-BenHero-markerIcon {
+  background: #1551d1;
+  border-color: #1551d1;
+  color: #ffffff;
+  box-shadow: 0 6px 16px -4px rgba(21, 81, 209, 0.42);
+}
+
+.TW-BenHero-markerDot {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.TW-BenHero-markerBtn.is-active .TW-BenHero-markerDot {
+  border-color: #1551d1;
+  animation: twHeroPulseRing 2.6s ease-out infinite;
+}
+
+.TW-BenHero-markerBtn:hover .TW-BenHero-markerDot {
+  border-color: #1551d1;
+}
+
+.TW-BenHero-markerDotInner {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #1551d1;
+}
+
+.TW-BenHero-markerLabel {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: inherit;
+}
+
+.TW-BenHero-markerBtn.is-active .TW-BenHero-markerLabel {
+  color: #1551d1;
+}
+
+/* ==========================================================================
+   2. TWO-COLUMN INTERACTIVE BENEFITS SHOWCASE
+   ========================================================================== */
+.TW-BenShowcase-section {
+  padding: clamp(3rem, 6vw, 5.25rem) 0 clamp(4rem, 7vw, 6.25rem);
+  background: #ffffff;
+  position: relative;
+  z-index: 1;
+  scroll-margin-top: 84px;
+}
+
+.TW-BenShowcase-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+  gap: clamp(1.75rem, 3.5vw, 3rem);
+  align-items: start;
+}
+
+/* Left Vertical 01–07 Navigation */
+.TW-BenNav-col {
+  min-width: 0;
+}
+
+.TW-BenNav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  border-left: 2px solid #e2e8f0;
+}
+
+.TW-BenNav-item {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 0 10px 10px 0;
+  padding: 0.95rem 1.15rem 0.95rem 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  cursor: pointer;
+  color: #475569;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.TW-BenNav-item:hover {
+  background: #f8faff;
+  color: #0b132b;
+}
+
+.TW-BenNav-item.is-active {
+  background: #eff4ff;
+  color: #0b132b;
+}
+
+.TW-BenNav-activeIndicator {
+  position: absolute;
+  left: -2px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #1551d1;
+}
+
+.TW-BenNav-num {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  padding-top: 0.18rem;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.TW-BenNav-item.is-active .TW-BenNav-num {
+  color: #1551d1;
+}
+
+.TW-BenNav-textWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.TW-BenNav-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.TW-BenNav-item.is-active .TW-BenNav-tag {
+  color: #1551d1;
+}
+
+.TW-BenNav-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: inherit;
+}
+
+/* Right Dynamic Presentation Panel */
+.TW-BenStage-col {
+  min-width: 0;
+  background: #f8faff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  transition: background-color 0.3s ease;
+}
+
+.TW-BenStage-theme--ben-compensation,
+.TW-BenStage-theme--ben-learning,
+.TW-BenStage-theme--ben-global {
+  background: #f8faff;
+}
+
+.TW-BenStage-theme--ben-harmony,
+.TW-BenStage-theme--ben-guidance {
+  background: #ffffff;
+}
+
+.TW-BenStage-theme--ben-statutory,
+.TW-BenStage-theme--ben-opportunities {
+  background: #f8fafc;
+}
+
+.TW-BenStage-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.TW-BenStage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.TW-BenStage-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.TW-BenStage-num {
+  font-size: 1.25rem;
+  font-weight: 850;
+  color: #1551d1;
+  letter-spacing: -0.02em;
+}
+
+.TW-BenStage-tagPill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #1551d1;
+  background: rgba(21, 81, 209, 0.08);
+  border: 1px solid rgba(21, 81, 209, 0.18);
+  padding: 0.32rem 0.78rem;
+  border-radius: 9999px;
+}
+
+.TW-BenStage-badgeText {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.TW-BenStage-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.TW-BenStage-stepBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0b132b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.TW-BenStage-stepBtn:hover {
+  border-color: #1551d1;
+  color: #1551d1;
+}
+
+.TW-BenStage-counter {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #475569;
+  min-width: 44px;
+  text-align: center;
+}
+
+/* Body Layout inside Stage */
+.TW-BenStage-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.TW-BenStage-copyWrap {
+  min-width: 0;
+}
+
+.TW-BenStage-title {
+  font-size: clamp(1.75rem, 3vw, 2.55rem);
+  font-weight: 850;
+  color: #0b132b;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  margin: 0 0 0.85rem;
+}
+
+.TW-BenStage-desc {
+  font-size: clamp(1rem, 1.18vw, 1.1rem);
+  line-height: 1.72;
+  color: #334155;
+  margin: 0;
+  max-width: 62ch;
+}
+
+/* ==========================================================================
+   3. SEVEN BESPOKE LIGHT-THEME VISUAL COMPOSITIONS
+   ========================================================================== */
+.TW-BenStage-visualWrap {
+  min-width: 0;
+}
+
+.TW-BenStage-photoReveal {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  background: #eef2f6;
+}
+
+.TW-BenStage-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s ease;
+}
+
+.TW-BenStage-photoReveal:hover .TW-BenStage-photo {
+  transform: scale(1.025);
+}
+
+/* 01 Financial Stability */
+.TW-BenStage-compFinancial {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.TW-BenStage-compFinancial .TW-BenStage-photoReveal {
+  aspect-ratio: 16 / 10;
+}
+
+.TW-BenStage-finBars {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.4rem;
+  align-items: end;
+  min-height: 150px;
+}
+
+.TW-BenStage-finBar {
+  display: block;
+  width: 100%;
+  background: linear-gradient(180deg, #1551d1 0%, #60a5fa 100%);
+  border-radius: 4px 4px 2px 2px;
+  transform-origin: bottom;
+}
+
+/* 02 Work-Life Harmony */
+.TW-BenStage-compHarmony {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: 1rem;
+  align-items: center;
+}
+
+.TW-BenStage-harmonyMain {
+  aspect-ratio: 16 / 10;
+}
+
+.TW-BenStage-harmonySub {
+  aspect-ratio: 4 / 4.2;
+}
+
+/* 03 Learning & Growth */
+.TW-BenStage-compLearning {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.TW-BenStage-compLearning .TW-BenStage-photoReveal {
+  aspect-ratio: 16 / 9;
+}
+
+.TW-BenStage-learnTrack {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.4rem 0.75rem;
+  box-sizing: border-box;
+}
+
+/* 04 Statutory Benefits */
+.TW-BenStage-compStatutory {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.TW-BenStage-statPhoto {
+  aspect-ratio: 4 / 3;
+}
+
+.TW-BenStage-statList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.TW-BenStage-statItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.82rem 1rem;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0b132b;
+}
+
+.TW-BenStage-statItem:last-child {
+  border-bottom: none;
+}
+
+.TW-BenStage-statIcon {
+  color: #1551d1;
+  flex-shrink: 0;
+}
+
+/* 05 Career Opportunities */
+.TW-BenStage-wideFrame {
+  aspect-ratio: 16 / 8.5;
+}
+
+/* 06 Career Guidance */
+.TW-BenStage-compGuidance {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1.1rem;
+  align-items: end;
+}
+
+.TW-BenStage-guidMain {
+  aspect-ratio: 16 / 10.5;
+}
+
+.TW-BenStage-guidInset {
+  aspect-ratio: 4 / 4;
+}
+
+/* 07 Global Exposure */
+.TW-BenStage-compGlobal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.TW-BenStage-globalFrame,
+.TW-BenStage-globalSub {
+  aspect-ratio: 4 / 3;
+}
+
+/* ==========================================================================
+   4. RESPONSIVE BREAKPOINTS (Tablet & Mobile)
+   ========================================================================== */
+@media (max-width: 960px) {
+  .TW-BenHero-stripWrap {
+    padding: 1.15rem 1rem;
+  }
+
+  .TW-BenHero-traceBase {
+    display: none;
+  }
+
+  .TW-BenHero-markersRow {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.75rem;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+  }
+
+  .TW-BenHero-markersRow::-webkit-scrollbar {
+    display: none;
+  }
+
+  .TW-BenHero-markerBtn {
+    flex: 0 0 156px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.75rem 0.85rem;
+    background: #ffffff;
+    gap: 0.5rem;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .TW-BenHero-markerTop {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .TW-BenHero-markerBtn.is-active {
+    background: #eff4ff;
+    border-color: #1551d1;
+  }
+
+  .TW-BenHero-markerDot {
+    display: none;
+  }
+
+  .TW-BenShowcase-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  /* Horizontal touch-friendly scrollable navigation pill track on Tablet/Mobile */
+  .TW-BenNav-list {
+    flex-direction: row;
+    overflow-x: auto;
+    border-left: none;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 0.75rem;
+    gap: 0.6rem;
+    scrollbar-width: none;
+  }
+
+  .TW-BenNav-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .TW-BenNav-item {
+    width: auto;
+    flex: 0 0 auto;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    padding: 0.65rem 0.95rem;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .TW-BenNav-item.is-active {
+    background: #1551d1;
+    border-color: #1551d1;
+    color: #ffffff;
+  }
+
+  .TW-BenNav-item.is-active .TW-BenNav-num,
+  .TW-BenNav-item.is-active .TW-BenNav-tag,
+  .TW-BenNav-item.is-active .TW-BenNav-title {
+    color: #ffffff;
+  }
+
+  .TW-BenNav-activeIndicator {
+    display: none;
+  }
+
+  .TW-BenNav-tag {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .TW-BenHero-topBlock .TW-LifeHero-pill {
+    font-size: 0.68rem;
+    padding: 0.38rem 0.85rem;
+    gap: 0.55rem;
+  }
+
+  .TW-BenHero-title {
+    font-size: clamp(2rem, 8.6vw, 2.55rem);
+  }
+
+  .TW-BenHero-actions .TW-Life-primaryBtn,
+  .TW-BenHero-actions .TW-Life-secondaryBtn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .TW-BenHero-markerBtn {
+    flex: 0 0 144px;
+    padding: 0.65rem 0.75rem;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .TW-BenNav-item {
+    padding: 0.5rem 0.78rem;
+    gap: 0.55rem;
+    min-height: 40px;
+  }
+
+  .TW-BenNav-num {
+    font-size: 0.72rem;
+    padding-top: 0;
+  }
+
+  .TW-BenNav-title {
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .TW-BenStage-compFinancial,
+  .TW-BenStage-compHarmony,
+  .TW-BenStage-compStatutory,
+  .TW-BenStage-compGuidance,
+  .TW-BenStage-compGlobal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .TW-BenStage-finBars {
+    min-height: 110px;
+  }
+}
+
+/* ==========================================================================
+   5. REDUCED MOTION GUARD
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+
+  .TW-BenHero-floatBlur,
+  .TW-BenHero-markerBtn.is-active .TW-BenHero-markerDot {
+    animation: none;
+  }
+
+  .TW-BenHero-ctaArrow,
+  .TW-BenNav-item,
+  .TW-BenStage-stepBtn,
+  .TW-BenStage-photo {
+    transition: none;
+  }
+}
