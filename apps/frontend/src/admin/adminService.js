@@ -166,9 +166,11 @@ export const getHeaders = () => {
  */
 const adminFetch = async (endpoint, options = {}) => {
   const method = (options.method || 'GET').toUpperCase();
+  const isFormData =
+    typeof FormData !== 'undefined' && options.body instanceof FormData;
   const headers = {
     Accept: 'application/json',
-    ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+    ...(options.body && !isFormData ? { 'Content-Type': 'application/json' } : {}),
     ...options.headers,
   };
 
@@ -215,6 +217,49 @@ const adminFetch = async (endpoint, options = {}) => {
   }
 
   return res;
+};
+
+const parseAdminResponse = async (res, fallbackMessage = 'Request failed') => {
+  let json = null;
+  if (typeof res.json === 'function') {
+    try {
+      json = await res.json();
+    } catch {
+      json = null;
+    }
+  }
+
+  if (!res.ok) {
+    if (res.status === 413) {
+      throw new Error(
+        json?.error ||
+          'Payload or image is too large (HTTP 413). Please upload a smaller or compressed image.'
+      );
+    }
+    if (res.status === 401) {
+      throw new Error(
+        json?.error || 'Your admin session has expired. Please sign in again.'
+      );
+    }
+    if (json && json.error) {
+      throw new Error(json.error);
+    }
+    if (typeof res.text === 'function') {
+      try {
+        const text = (await res.text()).trim();
+        if (text && !text.startsWith('<')) {
+          throw new Error(text);
+        }
+      } catch (e) {
+        if (e instanceof Error && e.message && !e.message.startsWith('<')) {
+          throw e;
+        }
+      }
+    }
+    throw new Error(`${fallbackMessage} (HTTP ${res.status})`);
+  }
+
+  return json || {};
 };
 
 export const adminApi = {
@@ -614,8 +659,19 @@ export const adminApi = {
   async getCmsArticles(params = {}, options = {}) {
     const query = new URLSearchParams(params).toString();
     const res = await adminFetch(`/cms/articles${query ? `?${query}` : ''}`, options);
-    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-    return res.json();
+    return parseAdminResponse(res, 'Failed to load articles');
+  },
+
+  async uploadCmsImage(file, kind = 'cover') {
+    const formData = new FormData();
+    formData.append('image', file);
+    formData.append('kind', kind);
+
+    const res = await adminFetch('/cms/upload', {
+      method: 'POST',
+      body: formData,
+    });
+    return parseAdminResponse(res, 'Failed to upload image');
   },
 
   async createCmsArticle(data) {
@@ -623,9 +679,7 @@ export const adminApi = {
       method: 'POST',
       body: JSON.stringify(data),
     });
-    const json = await res.json();
-    if (!res.ok) throw new Error(json.error || `HTTP error ${res.status}`);
-    return json;
+    return parseAdminResponse(res, 'Failed to publish article');
   },
 
   async updateCmsArticle(id, data) {
@@ -633,27 +687,21 @@ export const adminApi = {
       method: 'PUT',
       body: JSON.stringify(data),
     });
-    const json = await res.json();
-    if (!res.ok) throw new Error(json.error || `HTTP error ${res.status}`);
-    return json;
+    return parseAdminResponse(res, 'Failed to update article');
   },
 
   async togglePublishCmsArticle(id) {
     const res = await adminFetch(`/cms/articles/${id}/publish`, {
       method: 'PATCH',
     });
-    const json = await res.json();
-    if (!res.ok) throw new Error(json.error || `HTTP error ${res.status}`);
-    return json;
+    return parseAdminResponse(res, 'Failed to update publication status');
   },
 
   async deleteCmsArticle(id) {
     const res = await adminFetch(`/cms/articles/${id}`, {
       method: 'DELETE',
     });
-    const json = await res.json();
-    if (!res.ok) throw new Error(json.error || `HTTP error ${res.status}`);
-    return json;
+    return parseAdminResponse(res, 'Failed to delete article');
   },
 
   // CMS Media

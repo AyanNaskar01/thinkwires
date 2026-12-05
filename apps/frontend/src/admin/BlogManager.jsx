@@ -2,6 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { adminApi } from './adminService';
 import {
+  optimizeImageForUpload,
+  containsBase64Image,
+  formatBytesLabel,
+} from '../utils/imageCompression';
+import {
   EditIcon,
   EyeIcon,
   TrashIcon,
@@ -77,91 +82,6 @@ const StarBadgeIcon = ({ size = 13, color = '#2563EB', fill = 'none' }) => (
     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
   </svg>
 );
-
-/**
- * Loads an image file from the user's computer/file manager.
- * If aspectRatio is provided (e.g. 16/9 for banners, 1/1 for avatars):
- * center-crops the image to that exact ratio and resizes to target dimensions.
- * Returns an optimized Base64 data URL.
- */
-const cropAndResizeImage = (
-  file,
-  { targetWidth = 1280, targetHeight = 720, aspectRatio = 16 / 9, quality = 0.88 } = {}
-) => {
-  return new Promise((resolve, reject) => {
-    if (!file) return reject(new Error('No file selected'));
-    if (!file.type || !file.type.startsWith('image/')) {
-      return reject(
-        new Error('Please select a valid image file (PNG, JPG, WebP, SVG).')
-      );
-    }
-
-    // Direct read for vector SVGs
-    if (file.type === 'image/svg+xml') {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(new Error('Failed to read image file.'));
-      reader.readAsDataURL(file);
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const { naturalWidth: srcW, naturalHeight: srcH } = img;
-        if (!srcW || !srcH) {
-          return resolve(e.target.result);
-        }
-
-        let sx = 0;
-        let sy = 0;
-        let sWidth = srcW;
-        let sHeight = srcH;
-
-        if (aspectRatio) {
-          const currentRatio = srcW / srcH;
-          if (currentRatio > aspectRatio) {
-            // Image is wider than target ratio: crop left and right sides
-            sWidth = Math.round(srcH * aspectRatio);
-            sx = Math.round((srcW - sWidth) / 2);
-          } else if (currentRatio < aspectRatio) {
-            // Image is taller than target ratio: crop top and bottom
-            sHeight = Math.round(srcW / aspectRatio);
-            sy = Math.round((srcH - sHeight) / 2);
-          }
-        }
-
-        const outWidth = Math.min(targetWidth, sWidth);
-        const outHeight = aspectRatio
-          ? Math.round(outWidth / aspectRatio)
-          : Math.round((outWidth * sHeight) / sWidth);
-
-        const canvas = document.createElement('canvas');
-        canvas.width = outWidth;
-        canvas.height = outHeight;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          return resolve(e.target.result);
-        }
-
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-
-        ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, outWidth, outHeight);
-
-        const mimeType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-        const dataUrl = canvas.toDataURL(mimeType, quality);
-        resolve(dataUrl);
-      };
-      img.onerror = () =>
-        reject(new Error('Could not read image. Please select a valid file.'));
-      img.src = e.target.result;
-    };
-    reader.onerror = () => reject(new Error('Failed to read image file.'));
-    reader.readAsDataURL(file);
-  });
-};
 
 // Helper to render article body paragraphs and markdown images in preview modal
 const renderArticleContent = (content) => {
@@ -272,33 +192,68 @@ const BlogManager = () => {
 
   const [customCategoryActive, setCustomCategoryActive] = useState(false);
   const [formError, setFormError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   // Image Upload File References & Upload Mode States
   const featuredFileInputRef = useRef(null);
   const authorFileInputRef = useRef(null);
   const bodyImageFileInputRef = useRef(null);
+  const modalBodyRef = useRef(null);
 
   const [featuredInputMode, setFeaturedInputMode] = useState('file'); // 'file' | 'url'
   const [authorInputMode, setAuthorInputMode] = useState('file'); // 'file' | 'url'
   const [isDraggingFeatured, setIsDraggingFeatured] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingAuthor, setUploadingAuthor] = useState(false);
+  const [uploadingBodyImage, setUploadingBodyImage] = useState(false);
+  const [coverMeta, setCoverMeta] = useState(null);
 
-  // 16:9 Banner Image Handler (Direct file selection with automatic 16:9 crop)
+  const reportModalError = (message) => {
+    setFormError(message);
+    if (modalBodyRef.current && typeof modalBodyRef.current.scrollTo === 'function') {
+      modalBodyRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const processAndUploadCoverImage = async (file) => {
+    if (!file) return;
+    setFormError('');
+    setUploadingCover(true);
+    try {
+      const optimized = await optimizeImageForUpload(file, {
+        targetWidth: 1280,
+        aspectRatio: 16 / 9,
+        quality: 0.84,
+        maxBytes: 350 * 1024,
+      });
+      const uploadRes = await adminApi.uploadCmsImage(optimized.file, 'cover');
+      const uploadedUrl = uploadRes?.url;
+      if (!uploadedUrl) {
+        throw new Error('Image upload succeeded but no public URL was returned.');
+      }
+      setFormData((prev) => ({ ...prev, featuredImageUrl: uploadedUrl }));
+      setCoverMeta({
+        originalSize: optimized.originalSize,
+        compressedSize: optimized.compressedSize,
+      });
+      showToast(
+        `Cover image compressed (${formatBytesLabel(optimized.originalSize)} → ${formatBytesLabel(optimized.compressedSize)}) and uploaded.`
+      );
+    } catch (err) {
+      const msg = err.message || 'Could not process or upload cover image.';
+      reportModalError(msg);
+      showToast(msg);
+    } finally {
+      setUploadingCover(false);
+    }
+  };
+
+  // 16:9 Banner Image Handler (Validate -> Compress -> Upload to Storage -> Save URL)
   const handleFeaturedFileSelect = async (e) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const dataUrl = await cropAndResizeImage(file, {
-        targetWidth: 1280,
-        targetHeight: 720,
-        aspectRatio: 16 / 9,
-        quality: 0.88,
-      });
-      setFormData((prev) => ({ ...prev, featuredImageUrl: dataUrl }));
-      showToast(`Cover banner formatted to 16:9 from '${file.name}'.`);
-    } catch (err) {
-      showToast(err.message || 'Could not process cover image.');
-    }
     e.target.value = '';
+    if (!file) return;
+    await processAndUploadCoverImage(file);
   };
 
   const handleFeaturedDrop = async (e) => {
@@ -307,64 +262,76 @@ const BlogManager = () => {
     setIsDraggingFeatured(false);
     const file = e.dataTransfer.files?.[0];
     if (!file) return;
-    try {
-      const dataUrl = await cropAndResizeImage(file, {
-        targetWidth: 1280,
-        targetHeight: 720,
-        aspectRatio: 16 / 9,
-        quality: 0.88,
-      });
-      setFormData((prev) => ({ ...prev, featuredImageUrl: dataUrl }));
-      showToast(`Cover banner formatted to 16:9 from '${file.name}'.`);
-    } catch (err) {
-      showToast(err.message || 'Could not process dropped image.');
-    }
+    await processAndUploadCoverImage(file);
   };
 
-  // 1:1 Author Avatar Handler (Direct file selection with automatic 1:1 square crop)
+  // 1:1 Author Avatar Handler (Validate -> Compress -> Upload to Storage -> Save URL)
   const handleAuthorFileSelect = async (e) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const dataUrl = await cropAndResizeImage(file, {
-        targetWidth: 400,
-        targetHeight: 400,
-        aspectRatio: 1 / 1,
-        quality: 0.88,
-      });
-      setFormData((prev) => ({ ...prev, authorAvatar: dataUrl }));
-      showToast(`Author photo loaded from '${file.name}'.`);
-    } catch (err) {
-      showToast(err.message || 'Could not process author photo.');
-    }
     e.target.value = '';
+    if (!file) return;
+    setFormError('');
+    setUploadingAuthor(true);
+    try {
+      const optimized = await optimizeImageForUpload(file, {
+        targetWidth: 400,
+        aspectRatio: 1 / 1,
+        quality: 0.84,
+        maxBytes: 120 * 1024,
+      });
+      const uploadRes = await adminApi.uploadCmsImage(optimized.file, 'author');
+      const uploadedUrl = uploadRes?.url;
+      if (!uploadedUrl) {
+        throw new Error('Author image upload succeeded but no URL was returned.');
+      }
+      setFormData((prev) => ({ ...prev, authorAvatar: uploadedUrl }));
+      showToast(`Author photo compressed and uploaded (${formatBytesLabel(optimized.compressedSize)}).`);
+    } catch (err) {
+      const msg = err.message || 'Could not process or upload author photo.';
+      reportModalError(msg);
+      showToast(msg);
+    } finally {
+      setUploadingAuthor(false);
+    }
   };
 
-  // Inline Body Image Handler (Preserves natural aspect ratio, max width 1200)
+  // Inline Body Image Handler (Preserves natural aspect ratio, max width 1200, uploaded as URL)
   const handleBodyImageFileSelect = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+    setFormError('');
+    setUploadingBodyImage(true);
     try {
-      const dataUrl = await cropAndResizeImage(file, {
+      const optimized = await optimizeImageForUpload(file, {
         targetWidth: 1200,
         aspectRatio: null,
-        quality: 0.88,
+        quality: 0.84,
+        maxBytes: 450 * 1024,
       });
+      const uploadRes = await adminApi.uploadCmsImage(optimized.file, 'inline');
+      const uploadedUrl = uploadRes?.url;
+      if (!uploadedUrl) {
+        throw new Error('Inline image upload succeeded but no URL was returned.');
+      }
       const defaultCaption = file.name.replace(/\.[^/.]+$/, '');
       const caption =
         window.prompt('Enter Image Caption (optional):', defaultCaption) ||
         defaultCaption ||
         'Article Visual';
-      const mdImage = `\n\n![${caption}](${dataUrl})\n\n`;
+      const mdImage = `\n\n![${caption}](${uploadedUrl})\n\n`;
       setFormData((prev) => ({
         ...prev,
         body: (prev.body || '') + mdImage,
       }));
-      showToast(`Image '${file.name}' inserted into article content.`);
+      showToast(`Image '${file.name}' uploaded and inserted into article content.`);
     } catch (err) {
-      showToast(err.message || 'Could not process body image.');
+      const msg = err.message || 'Could not process or upload body image.';
+      reportModalError(msg);
+      showToast(msg);
+    } finally {
+      setUploadingBodyImage(false);
     }
-    e.target.value = '';
   };
 
   const handleInsertBodyImageUrl = () => {
@@ -437,7 +404,9 @@ const BlogManager = () => {
     setCustomCategoryActive(false);
     setFeaturedInputMode('file');
     setAuthorInputMode('file');
+    setCoverMeta(null);
     setFormError('');
+    setSubmitting(false);
     setEditorOpen(true);
   };
 
@@ -468,7 +437,9 @@ const BlogManager = () => {
     });
     setFeaturedInputMode('file');
     setAuthorInputMode('file');
+    setCoverMeta(null);
     setFormError('');
+    setSubmitting(false);
     setEditorOpen(true);
   };
 
@@ -509,14 +480,45 @@ const BlogManager = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (submitting) return;
+
+    if (uploadingCover || uploadingAuthor || uploadingBodyImage) {
+      reportModalError('Please wait for the image upload to finish before publishing.');
+      return;
+    }
+
     if (
       !formData.title.trim() ||
       !formData.summary.trim() ||
       !formData.body.trim()
     ) {
-      setFormError('Please enter article Title, Short Summary, and Full Article Content.');
+      reportModalError('Please enter article Title, Short Summary, and Full Article Content.');
       return;
     }
+
+    if (containsBase64Image(formData.featuredImageUrl)) {
+      reportModalError(
+        'Cover image cannot be embedded as Base64 data. Please upload the image file or enter a public image URL.'
+      );
+      return;
+    }
+
+    if (containsBase64Image(formData.authorAvatar)) {
+      reportModalError(
+        'Author photo cannot be embedded as Base64 data. Please upload the image file or enter a public image URL.'
+      );
+      return;
+    }
+
+    if (containsBase64Image(formData.body)) {
+      reportModalError(
+        'Inline Base64 images cannot be embedded in article content. Please insert images via the image uploader or URL.'
+      );
+      return;
+    }
+
+    setFormError('');
+    setSubmitting(true);
 
     const resolvedInitials = formData.authorName
       ? formData.authorName
@@ -542,25 +544,26 @@ const BlogManager = () => {
         .filter(Boolean),
     };
 
-    if (editingArticle) {
-      adminApi
-        .updateCmsArticle(editingArticle.id || editingArticle._id, payload)
-        .then(() => {
-          showToast(`Article '${formData.title}' updated successfully.`);
-          setEditorOpen(false);
-          fetchArticles();
-        })
-        .catch((err) => setFormError(err.message));
-    } else {
-      adminApi
-        .createCmsArticle(payload)
-        .then(() => {
-          showToast(`Article '${formData.title}' created successfully.`);
-          setEditorOpen(false);
-          fetchArticles();
-        })
-        .catch((err) => setFormError(err.message));
-    }
+    const requestPromise = editingArticle
+      ? adminApi.updateCmsArticle(editingArticle.id || editingArticle._id, payload)
+      : adminApi.createCmsArticle(payload);
+
+    requestPromise
+      .then(() => {
+        showToast(
+          editingArticle
+            ? `Article '${formData.title}' updated successfully.`
+            : `Article '${formData.title}' created successfully.`
+        );
+        setEditorOpen(false);
+        fetchArticles();
+      })
+      .catch((err) => {
+        reportModalError(err.message || 'Failed to save article. Please try again.');
+      })
+      .finally(() => {
+        setSubmitting(false);
+      });
   };
 
   const handleDelete = (id) => {
@@ -1028,9 +1031,10 @@ const BlogManager = () => {
             </div>
 
             <form onSubmit={handleSubmit}>
-              <div className="tw-modal-body">
+              <div className="tw-modal-body" ref={modalBodyRef}>
                 {formError && (
                   <div
+                    role="alert"
                     style={{
                       padding: '0.65rem 0.9rem',
                       backgroundColor: '#FEE2E2',
@@ -1305,6 +1309,8 @@ const BlogManager = () => {
                             display: 'flex',
                             alignItems: 'flex-end',
                             justifyContent: 'space-between',
+                            flexWrap: 'wrap',
+                            gap: '0.5rem',
                             padding: '0.75rem 1rem',
                           }}
                         >
@@ -1322,11 +1328,18 @@ const BlogManager = () => {
                             }}
                           >
                             <CheckIcon size={14} color="#10B981" />
-                            <span>Cover Image Ready (Fixed 16:9)</span>
+                            <span>
+                              {uploadingCover
+                                ? 'Compressing & Uploading...'
+                                : coverMeta
+                                  ? `Cover Ready (16:9 • ${formatBytesLabel(coverMeta.compressedSize)})`
+                                  : 'Cover Image Ready (Fixed 16:9)'}
+                            </span>
                           </span>
                           <div style={{ display: 'flex', gap: '0.5rem' }}>
                             <button
                               type="button"
+                              disabled={uploadingCover}
                               onClick={() => featuredFileInputRef.current?.click()}
                               style={{
                                 display: 'inline-flex',
@@ -1339,20 +1352,23 @@ const BlogManager = () => {
                                 padding: '0.35rem 0.75rem',
                                 fontSize: '0.75rem',
                                 fontWeight: 600,
-                                cursor: 'pointer',
+                                cursor: uploadingCover ? 'not-allowed' : 'pointer',
+                                opacity: uploadingCover ? 0.7 : 1,
                                 boxShadow: '0 2px 4px rgba(0,0,0,0.15)',
                               }}
                             >
-                              Replace Image
+                              {uploadingCover ? 'Uploading...' : 'Replace Image'}
                             </button>
                             <button
                               type="button"
-                              onClick={() =>
+                              disabled={uploadingCover}
+                              onClick={() => {
+                                setCoverMeta(null);
                                 setFormData((prev) => ({
                                   ...prev,
                                   featuredImageUrl: '',
-                                }))
-                              }
+                                }));
+                              }}
                               style={{
                                 backgroundColor: '#EF4444',
                                 color: '#FFFFFF',
@@ -1361,7 +1377,7 @@ const BlogManager = () => {
                                 padding: '0.35rem 0.65rem',
                                 fontSize: '0.75rem',
                                 fontWeight: 600,
-                                cursor: 'pointer',
+                                cursor: uploadingCover ? 'not-allowed' : 'pointer',
                               }}
                             >
                               Remove
@@ -1371,7 +1387,7 @@ const BlogManager = () => {
                       </div>
                     ) : (
                       <div
-                        onClick={() => featuredFileInputRef.current?.click()}
+                        onClick={() => !uploadingCover && featuredFileInputRef.current?.click()}
                         onDragOver={(e) => {
                           e.preventDefault();
                           setIsDraggingFeatured(true);
@@ -1388,8 +1404,9 @@ const BlogManager = () => {
                           borderRadius: '8px',
                           padding: '1.75rem 1rem',
                           textAlign: 'center',
-                          cursor: 'pointer',
+                          cursor: uploadingCover ? 'wait' : 'pointer',
                           transition: 'all 0.15s ease-in-out',
+                          opacity: uploadingCover ? 0.75 : 1,
                         }}
                       >
                         <div
@@ -1410,10 +1427,12 @@ const BlogManager = () => {
                             marginBottom: '0.25rem',
                           }}
                         >
-                          Click to select image from your computer
+                          {uploadingCover
+                            ? 'Optimizing & uploading cover image...'
+                            : 'Click to select image from your computer'}
                         </div>
                         <div style={{ fontSize: '0.75rem', color: '#64748B' }}>
-                          or drag and drop your image file here (PNG, JPG, WebP)
+                          or drag and drop your image file here (PNG, JPG, WebP, SVG • Max 15 MB)
                         </div>
                       </div>
                     )
@@ -1640,6 +1659,7 @@ const BlogManager = () => {
                         >
                           <button
                             type="button"
+                            disabled={uploadingAuthor}
                             onClick={() => authorFileInputRef.current?.click()}
                             style={{
                               display: 'inline-flex',
@@ -1652,11 +1672,12 @@ const BlogManager = () => {
                               backgroundColor: '#FFFFFF',
                               color: '#0F172A',
                               border: '1px solid #CBD5E1',
-                              cursor: 'pointer',
+                              cursor: uploadingAuthor ? 'not-allowed' : 'pointer',
+                              opacity: uploadingAuthor ? 0.7 : 1,
                               boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
                             }}
                           >
-                            Choose Photo from Computer
+                            {uploadingAuthor ? 'Uploading Photo...' : 'Choose Photo from Computer'}
                           </button>
                           {formData.authorAvatar && (
                             <button
@@ -1783,6 +1804,7 @@ const BlogManager = () => {
                       />
                       <button
                         type="button"
+                        disabled={uploadingBodyImage}
                         onClick={() => bodyImageFileInputRef.current?.click()}
                         style={{
                           display: 'inline-flex',
@@ -1795,11 +1817,12 @@ const BlogManager = () => {
                           backgroundColor: '#EFF6FF',
                           color: '#2563EB',
                           border: '1px solid #BFDBFE',
-                          cursor: 'pointer',
+                          cursor: uploadingBodyImage ? 'not-allowed' : 'pointer',
+                          opacity: uploadingBodyImage ? 0.7 : 1,
                         }}
                         title="Select an image from your computer to insert into the content"
                       >
-                        Insert Image from Computer
+                        {uploadingBodyImage ? 'Uploading Image...' : 'Insert Image from Computer'}
                       </button>
                       <button
                         type="button"
@@ -1871,12 +1894,25 @@ const BlogManager = () => {
                 <button
                   type="button"
                   className="tw-btn-secondary"
+                  disabled={submitting}
                   onClick={() => setEditorOpen(false)}
                 >
                   Cancel
                 </button>
-                <button type="submit" className="tw-btn-primary">
-                  {editingArticle ? 'Save Changes' : 'Publish Article'}
+                <button
+                  type="submit"
+                  className="tw-btn-primary"
+                  disabled={submitting || uploadingCover || uploadingAuthor || uploadingBodyImage}
+                >
+                  {submitting
+                    ? editingArticle
+                      ? 'Saving...'
+                      : 'Publishing...'
+                    : uploadingCover || uploadingAuthor || uploadingBodyImage
+                      ? 'Uploading Image...'
+                      : editingArticle
+                        ? 'Save Changes'
+                        : 'Publish Article'}
                 </button>
               </div>
             </form>

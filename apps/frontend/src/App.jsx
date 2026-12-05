@@ -1,7 +1,11 @@
-import React, { Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { checkAuthSession } from './store/slices/authSlice';
+import {
+  checkAuthSession,
+  skipAuthInitialization,
+  hasCandidateSessionHint,
+} from './store/slices/authSlice';
 
 import ScrollAnimationManager from './components/common/ScrollAnimationManager';
 import LoadingSpinner from './components/common/LoadingSpinner';
@@ -70,16 +74,41 @@ const AnnouncementsManager = lazy(() => import('./admin/AnnouncementsManager'));
 const SystemMembersView = lazy(() => import('./admin/SystemMembersView'));
 const DocsView = lazy(() => import('./admin/DocsView'));
 
-function App() {
+const AuthSessionInitializer = () => {
   const dispatch = useDispatch();
+  const location = useLocation();
+  const hasAttemptedCandidateCheck = useRef(false);
 
-  // Restore authenticated candidate session on page refresh via HttpOnly cookie
   useEffect(() => {
-    dispatch(checkAuthSession());
-  }, [dispatch]);
+    const pathname = location.pathname || '/';
+    if (pathname.startsWith('/admin')) {
+      dispatch(skipAuthInitialization());
+      return;
+    }
 
+    if (hasAttemptedCandidateCheck.current) return;
+
+    const isCandidateRoute =
+      pathname.startsWith('/candidate-portal') ||
+      pathname.startsWith('/portal') ||
+      pathname.startsWith('/candidate') ||
+      pathname.startsWith('/jobs/apply');
+
+    if (hasCandidateSessionHint() || isCandidateRoute) {
+      hasAttemptedCandidateCheck.current = true;
+      dispatch(checkAuthSession());
+    } else {
+      dispatch(skipAuthInitialization());
+    }
+  }, [dispatch, location.pathname]);
+
+  return null;
+};
+
+function App() {
   return (
     <BrowserRouter>
+      <AuthSessionInitializer />
       <ScrollAnimationManager />
       <Suspense fallback={<LoadingSpinner />}>
         <Routes>

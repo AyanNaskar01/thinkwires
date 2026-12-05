@@ -7,6 +7,27 @@ import {
   setCsrfToken,
 } from '../../utils/apiConfig';
 
+const CANDIDATE_SESSION_HINT_KEY = 'tw_candidate_session';
+
+export const hasCandidateSessionHint = () => {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(CANDIDATE_SESSION_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+export const setCandidateSessionHint = (active) => {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      if (active) localStorage.setItem(CANDIDATE_SESSION_HINT_KEY, '1');
+      else localStorage.removeItem(CANDIDATE_SESSION_HINT_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+};
+
 /**
  * Safely parse JSON response from server, preventing syntax crashes if the endpoint
  * returns HTML (e.g. 404/502 from proxy or static host).
@@ -48,13 +69,16 @@ export const checkAuthSession = createAsyncThunk(
       });
 
       if (!response.ok) {
+        setCandidateSessionHint(false);
         return rejectWithValue('Not authenticated');
       }
 
       const data = await safeParseJson(response, 'Session verification failed');
       if (data.authenticated && data.candidate) {
+        setCandidateSessionHint(true);
         return data.candidate;
       }
+      setCandidateSessionHint(false);
       return rejectWithValue('Unauthenticated');
     } catch (err) {
       return rejectWithValue(err.message || 'Session verification failed');
@@ -97,6 +121,7 @@ export const loginUser = createAsyncThunk(
       if (data.csrfToken) {
         setCsrfToken(data.csrfToken);
       }
+      setCandidateSessionHint(true);
 
       return data.candidate;
     } catch (err) {
@@ -140,6 +165,7 @@ export const registerUser = createAsyncThunk(
       if (data.csrfToken) {
         setCsrfToken(data.csrfToken);
       }
+      setCandidateSessionHint(true);
 
       return data.candidate;
     } catch (err) {
@@ -165,6 +191,7 @@ export const logoutUser = createAsyncThunk(
       });
 
       clearCandidateToken();
+      setCandidateSessionHint(false);
 
       if (!response.ok) {
         const data = await safeParseJson(response, 'Logout failed');
@@ -174,6 +201,7 @@ export const logoutUser = createAsyncThunk(
       return true;
     } catch (err) {
       clearCandidateToken();
+      setCandidateSessionHint(false);
       return rejectWithValue(err.message || 'Logout failed');
     }
   }
@@ -232,6 +260,9 @@ const authSlice = createSlice({
         state.user.avatarUrl = action.payload.avatarUrl;
         state.user.avatarType = action.payload.avatarType;
       }
+    },
+    skipAuthInitialization: (state) => {
+      state.isInitializing = false;
     },
   },
   extraReducers: (builder) => {
@@ -319,6 +350,10 @@ const authSlice = createSlice({
   },
 });
 
-export const { clearAuthError, clearSuccessMessage, setUserAvatar } =
-  authSlice.actions;
+export const {
+  clearAuthError,
+  clearSuccessMessage,
+  setUserAvatar,
+  skipAuthInitialization,
+} = authSlice.actions;
 export default authSlice.reducer;
